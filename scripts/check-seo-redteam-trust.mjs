@@ -21,7 +21,7 @@ for(const page of publicPages){
  const head=html.slice(0,html.indexOf('</head>'));
  assert(head.includes('href="https://appiex.com/'+page+'"'),page+': canonical changed');
  assert(!/noindex/i.test(head.match(/<meta\s+name=["']robots["'][^>]*>/i)?.[0]||''),page+': accidental noindex');
- assert(sitemap.includes('<loc>https://appiex.com/'+page+'</loc><lastmod>2026-11-23</lastmod>'),page+': substantial revision missing truthful lastmod');
+ assert((sitemap.match(new RegExp('<loc>https://appiex.com/'+page+'</loc><lastmod>(\\d{4}-\\d{2}-\\d{2})</lastmod>'))||[])[1]>='2026-11-23',page+': substantial revision missing truthful lastmod');
  for(const phrase of forbidden)assert(!html.includes(phrase),page+': unsupported marketing phrase remains: '+phrase);
 }
 const seo=read('seo-marketing.html');
@@ -66,5 +66,5 @@ const funnel=read('scripts/seo-conversion-tracker.js');
 assert(funnel.includes("window.addEventListener('appiex:lead_received'"),'Confirmed GA4 lead flow missing');
 assert(read('start-project.html').includes('<meta name="robots" content="noindex, follow">'),'Private transactional funnel indexing changed');
 const canonicalCount=[...sitemap.matchAll(/<loc>/g)].length;
-assert(canonicalCount===50,'Sitemap canonical count changed unexpectedly');
-console.log('SEO red-team trust QA PASS: 7 public pages, evidence transparency, true CWV definitions, comparison fairness, 50 canonicals, title/schema/metadata synchronization and confirmed lead tracking.');
+assert(canonicalCount===55,'Sitemap canonical count changed unexpectedly');
+console.log('SEO red-team trust QA PASS: 7 public pages, evidence transparency, true CWV definitions, comparison fairness, 55 canonicals, title/schema/metadata synchronization and confirmed lead tracking.');

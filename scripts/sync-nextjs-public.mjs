@@ -15,6 +15,7 @@ const assetDirs = [
   'admin',
   'authors',
   'blog',
+  'case-studies',
   'pages',
   '.well-known'
 ];

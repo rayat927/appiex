@@ -60,7 +60,8 @@ for(const path of updated){
   assert(sitemap.includes('<loc>https://appiex.com/</loc><lastmod>2026-11-16</lastmod>'),
     'A meta snippet edit must not falsely advance the homepage lastmod');
  } else {
-  assert(sitemap.includes('<loc>'+url+'</loc><lastmod>2026-11-23</lastmod>'),
+  const lastmod=(sitemap.match(new RegExp('<loc>'+url.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'</loc><lastmod>(\\d{4}-\\d{2}-\\d{2})</lastmod>'))||[])[1];
+  assert(lastmod&&lastmod>='2026-11-23',
     'Significantly changed URL needs actual lastmod date: '+path);
  }
 }

@@ -12,8 +12,8 @@ const title = h => dec(h.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]);
 const intents=JSON.parse(read('scripts/data/page-search-intents.json'));
 const siteMap=read('sitemap.xml');
 const urls=[...siteMap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
-assert.equal(urls.length,50,'Do not expand the indexed sitemap to chase clicks');
-assert.equal(new Set(urls).size,50,'Do not create duplicate canonical URLs');
+assert.equal(urls.length,55,'Do not expand the indexed sitemap to chase clicks');
+assert.equal(new Set(urls).size,55,'Do not create duplicate canonical URLs');
 
 const samples=[
  ['blog/technical-seo-checklist-for-business-websites.html','/blog/technical-seo-checklist-for-business-websites'],
@@ -72,4 +72,4 @@ for(const p of ['login','profile','collections']){
   const h=head(read(p+'.html'));
   assert(/noindex/i.test(h),'Private route indexing inadvertently changed: '+p);
 }
-console.log('Search click experiment PASS: 50 canonicals, aligned SERP/social metadata, 9 true checklist tests, structured publication dates, qualified funnels and private protections.');
+console.log('Search click experiment PASS: 55 canonicals, aligned SERP/social metadata, 9 true checklist tests, structured publication dates, qualified funnels and private protections.');

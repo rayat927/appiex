@@ -420,5 +420,45 @@
       "CRM messaging integration"
     ],
     "description": "Explore WhatsApp Business automation and chatbot development for lead handling, support workflows, CRM integration and customer handoff to human agents."
+  },
+  "/case-studies/ismail-ai": {
+    "primary": "voice controlled AI agent case study",
+    "supporting": [
+      "AI command center with voice commands",
+      "AI agent development portfolio"
+    ],
+    "description": "How Appiex built Ismail AI, a voice-controlled AI agent and command center where admins and project managers run research, sales, team and messaging tasks by speaking."
+  },
+  "/case-studies/peoplentech": {
+    "primary": "Peoplentech EdTech platform case study",
+    "supporting": [
+      "online learning platform development",
+      "EdTech website portfolio"
+    ],
+    "description": "How Appiex designed and developed Peoplentech, an AI and modern-tech career learning platform with course discovery, masterclasses, live labs and verified certificates."
+  },
+  "/case-studies/libas-nafs": {
+    "primary": "Libas & Nafs fashion ecommerce case study",
+    "supporting": [
+      "fashion online store development",
+      "WhatsApp ordering ecommerce"
+    ],
+    "description": "How Appiex built Libas & Nafs, an editorial fashion and lifestyle storefront with lookbooks, size guidance, courier integration and WhatsApp ordering."
+  },
+  "/case-studies/mamun-wifi": {
+    "primary": "Mamun WiFi ISP website case study",
+    "supporting": [
+      "ISP billing portal development",
+      "internet service provider website"
+    ],
+    "description": "How Appiex built the Mamun WiFi ISP website and customer portal with Bangla-first navigation, package pages, speed test, bill payment and new-connection requests."
+  },
+  "/case-studies/timedune": {
+    "primary": "TimeDune luxury watch store case study",
+    "supporting": [
+      "luxury watch ecommerce design",
+      "watch store website portfolio"
+    ],
+    "description": "How Appiex designed TimeDune, a luxury Swiss and Japanese watch storefront with cinematic product storytelling, multi-filter browsing and a fast checkout."
   }
 }
