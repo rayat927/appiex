@@ -165,12 +165,24 @@
     } catch (e) {}
 
     if (wasZoomEntering && document.body) {
+      const entryRoot = document.getElementById('__next') || document.querySelector('main');
+      if (entryRoot && entryRoot.animate) {
+        try {
+          entryRoot.animate(
+            [
+              { transform: 'scale(1.06)', opacity: 0.15 },
+              { transform: 'scale(1)', opacity: 1 }
+            ],
+            { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+          );
+        } catch (e) {}
+      }
       const entryVeil = veil || document.createElement('div');
       entryVeil.id = 'appiex-zoom-veil';
-      entryVeil.style.cssText = 'position:fixed;inset:0;z-index:99999990;pointer-events:none;background:radial-gradient(circle at 50% 50%, rgba(255,42,77,0.12), #030408 70%);opacity:1;';
+      entryVeil.style.cssText = 'position:fixed;inset:0;z-index:99999990;pointer-events:none;background:radial-gradient(circle at 50% 50%, rgba(255,42,77,0.14), #030408 70%);opacity:1;';
       if (!entryVeil.parentNode) document.body.appendChild(entryVeil);
       try {
-        const anim = entryVeil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
+        const anim = entryVeil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
         anim.onfinish = () => { entryVeil.style.display = 'none'; };
       } catch (e) {
         entryVeil.style.display = 'none';
@@ -1465,7 +1477,7 @@
 
       try { sessionStorage.setItem('appiex_zoom_entering', '1'); } catch (e) {}
 
-      // 1. Zoom page root directly from the clicked element's coordinates
+      // 1. Zoom page root directly into the clicked element's coordinates
       const rootEl = document.getElementById('__next') || document.querySelector('main') || document.body;
       if (rootEl && rootEl.animate) {
         rootEl.style.transformOrigin = `${originX}px ${originY}px`;
@@ -1473,9 +1485,9 @@
         rootEl.animate(
           [
             { transform: 'scale(1)', opacity: 1 },
-            { transform: 'scale(1.48)', opacity: 0 }
+            { transform: 'scale(1.56)', opacity: 0 }
           ],
-          { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+          { duration: 440, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
         );
       }
 
@@ -1499,22 +1511,22 @@
           'justify-content:center',
           'padding:8px 20px',
           'border-radius:9999px',
-          'background:rgba(14,10,16,0.88)',
-          'border:1px solid rgba(255,42,77,0.58)',
+          'background:rgba(14,10,16,0.9)',
+          'border:1px solid rgba(255,42,77,0.65)',
           'color:#ffffff',
           'font-size:14px',
           'font-weight:600',
           'letter-spacing:-0.01em',
           'white-space:nowrap',
-          'box-shadow:0 0 32px rgba(255,42,77,0.42)',
+          'box-shadow:0 0 36px rgba(255,42,77,0.48)',
           'will-change:transform,opacity'
         ].join(';');
         portal.animate(
           [
-            { transform: `translate3d(${originX}px, ${originY}px, 0) translate(-50%, -50%) scale(0.95)`, opacity: 0.95 },
-            { transform: `translate3d(${centerX}px, ${centerY}px, 0) translate(-50%, -50%) scale(2.6)`, opacity: 0 }
+            { transform: `translate3d(${originX}px, ${originY}px, 0) translate(-50%, -50%) scale(0.95)`, opacity: 0.96 },
+            { transform: `translate3d(${centerX}px, ${centerY}px, 0) translate(-50%, -50%) scale(2.85)`, opacity: 0 }
           ],
-          { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+          { duration: 450, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
         );
       }
 
@@ -1525,12 +1537,12 @@
         veil.id = 'appiex-zoom-veil';
         document.body.appendChild(veil);
       }
-      veil.style.cssText = `position:fixed;inset:0;z-index:99999990;pointer-events:auto;background:radial-gradient(circle at ${originX}px ${originY}px, rgba(255,42,77,0.16), #030408 68%);opacity:0;will-change:opacity;display:block;`;
-      veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 310, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+      veil.style.cssText = `position:fixed;inset:0;z-index:99999990;pointer-events:auto;background:radial-gradient(circle at ${originX}px ${originY}px, rgba(255,42,77,0.18), #030408 68%);opacity:0;will-change:opacity;display:block;`;
+      veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
 
       setTimeout(() => {
         window.location.href = cleanTargetHref;
-      }, 340);
+      }, 410);
     } catch (e) {
       window.location.href = rawHref;
     }
@@ -1577,7 +1589,7 @@
       e.preventDefault();
       navigateInstant(a.href, a);
     } catch (err) {}
-  });
+  }, true);
 
   // 6. Back / Forward Cache (bfcache) Restore Cleanup
   window.addEventListener('pageshow', (event) => {

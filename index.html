@@ -2789,12 +2789,31 @@
     }
   </style>
   <style id="appiex-unseen-hero-style">
-    /* Unseen.co-style 120Hz GPU-composited left/right hero camera parallax */
+    /* Unseen.co-style 120Hz GPU-composited left/right hero camera parallax + single-screen hero fit */
     .appiex-hero-bg-video {
       scale: 1.06;
     }
     #home {
       perspective: 1200px;
+    }
+    @media (min-width: 1024px) {
+      .home-hero-section {
+        margin-top: 2rem !important;
+        padding-top: 0.25rem !important;
+      }
+      #home h1.font-template-title {
+        margin-top: 1.1rem !important;
+        font-size: clamp(2.75rem, 4.35vw, 3.85rem) !important;
+        line-height: 1.06 !important;
+      }
+      #home > p.fade-up {
+        margin-top: 1.15rem !important;
+        font-size: 1.02rem !important;
+        line-height: 1.55 !important;
+      }
+      #home #hero-buttons-wrap {
+        margin-top: 1.45rem !important;
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       .appiex-hero-bg-video,
@@ -3108,6 +3127,7 @@
       position: relative;
       isolation: isolate;
       contain: layout style;
+      perspective: 1200px;
     }
     .apx-lusion-stage {
       position: relative;
@@ -3115,9 +3135,9 @@
     }
     .apx-lusion-ribbon-svg {
       position: absolute;
-      inset: -3rem -8% 0 -8%;
-      width: 116%;
-      height: calc(100% + 3rem);
+      inset: -3.5rem -6% 0 -6%;
+      width: 112%;
+      height: calc(100% + 3.5rem);
       pointer-events: none;
       z-index: 1;
       overflow: visible;
@@ -3125,10 +3145,10 @@
     .apx-lusion-ribbon-path {
       fill: none;
       stroke: #3454ff;
-      stroke-width: 30;
+      stroke-width: 28;
       stroke-linecap: round;
       stroke-linejoin: round;
-      opacity: 0.95;
+      opacity: 0.94;
     }
     .apx-lusion-heading {
       position: relative;
@@ -3252,22 +3272,23 @@
     }
     .apx-lusion-full-slot {
       width: 100%;
-      aspect-ratio: 16 / 8.6;
+      height: clamp(290px, 55vh, 470px);
       pointer-events: none;
     }
-    /* Single flying & expanding GPU-composited Reel Video */
+    /* Single flying & paper-curved GPU-composited Reel Video */
     .apx-lusion-reel-mover {
       position: absolute;
       top: 0;
       left: 0;
       z-index: 4;
-      border-radius: 24px;
+      border-radius: 22px;
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.18);
       background: #070b1a;
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6);
       transform-origin: top left;
-      will-change: transform;
+      transform-style: preserve-3d;
+      will-change: transform, border-radius;
     }
     .apx-lusion-reel-mover video {
       width: 100%;
@@ -3522,8 +3543,8 @@
             scrollTrigger: {
               trigger: '#apx-lusion-mini-slot',
               endTrigger: '#apx-lusion-full-slot',
-              start: 'top 35%',
-              end: 'center 55%',
+              start: 'top 22%',
+              end: 'center 52%',
               scrub: 0.45,
               invalidateOnRefresh: true,
               onRefresh: function() {
@@ -3540,24 +3561,39 @@
               x: function() { return getCoords().startX; },
               y: function() { return getCoords().startY; },
               scale: function() { return getCoords().scaleStart; },
+              rotateX: 0,
+              rotateY: 0,
+              skewX: 0,
               skewY: 0,
-              rotation: 0
+              rotation: 0,
+              borderRadius: '22px'
             },
             {
-              x: function() { return getCoords().endX; },
-              y: function() { return getCoords().endY; },
-              scale: 1,
-              skewY: -1.8,
-              rotation: -1.2,
+              x: function() { var g = getCoords(); return g.startX + (g.endX - g.startX) * 0.45; },
+              y: function() { var g = getCoords(); return g.startY + (g.endY - g.startY) * 0.52; },
+              scale: function() { var g = getCoords(); return g.scaleStart + (1 - g.scaleStart) * 0.55; },
+              rotateX: 16,
+              rotateY: -14,
+              skewX: -7,
+              skewY: -2.2,
+              rotation: -2.5,
+              borderRadius: '44px 16px 44px 16px',
               ease: 'power1.inOut',
-              duration: 0.55,
+              duration: 0.5,
               force3D: true
             }
           ).to(mover, {
+            x: function() { return getCoords().endX; },
+            y: function() { return getCoords().endY; },
+            scale: 1,
+            rotateX: 0,
+            rotateY: 0,
+            skewX: 0,
             skewY: 0,
             rotation: 0,
+            borderRadius: '22px',
             ease: 'power2.out',
-            duration: 0.45,
+            duration: 0.5,
             force3D: true
           });
 
@@ -3625,6 +3661,85 @@
     <!-- 2-Column Modern Project Showcase (Watch24 BD, TimeDune, Mamun WiFi) -->
     <div class="space-y-12 sm:space-y-16">
       
+      <!-- PROJECT 0: Ismail AI Automation (Flagship AI Command Center) -->
+      <div class="border-beam-card w-full max-w-7xl mx-auto rounded-[2.5rem] p-6 sm:p-10 md:p-12 shadow-2xl transition-all duration-500">
+        <div class="project-showcase-grid">
+          <div class="project-showcase-left flex flex-col justify-between h-full">
+            <div>
+              <span class="inline-block text-xs font-mono text-[#a855f7] uppercase tracking-widest mb-3 font-semibold">
+                AI VOICE CONTROL &amp; MULTI-AGENT COMMAND CENTER
+              </span>
+              <h3 class="text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-4 tracking-tight leading-[1.1]" style="font-family: 'Google Sans', sans-serif;">
+                Ismail AI Automation
+              </h3>
+              <p class="text-slate-300 text-sm md:text-base leading-relaxed mb-6 font-normal" style="font-family: 'Google Sans', sans-serif;">
+                Engineered an interactive AI Command Center with bilingual voice control (English &amp; Bangla), multi-agent orchestration across Research, Team, Sales, Web Chat, Phones, WhatsApp, and Email, and real-time operational telemetry.
+              </p>
+              <div class="mb-6">
+                <h4 class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2.5" style="font-family: 'Google Sans', sans-serif;">
+                  KEY HIGHLIGHTS
+                </h4>
+                <ul class="grid grid-cols-1 gap-2.5">
+                  <li class="flex items-center gap-2.5 text-xs md:text-sm text-slate-200 font-medium" style="font-family: 'Google Sans', sans-serif;">
+                    <span class="text-[#a855f7] text-base font-bold">✓</span>
+                    <span>Bilingual Voice Command &amp; Live AI Orb</span>
+                  </li>
+                  <li class="flex items-center gap-2.5 text-xs md:text-sm text-slate-200 font-medium" style="font-family: 'Google Sans', sans-serif;">
+                    <span class="text-[#a855f7] text-base font-bold">✓</span>
+                    <span>8-Domain Multi-Agent Workflow Routing</span>
+                  </li>
+                  <li class="flex items-center gap-2.5 text-xs md:text-sm text-slate-200 font-medium" style="font-family: 'Google Sans', sans-serif;">
+                    <span class="text-[#a855f7] text-base font-bold">✓</span>
+                    <span>WhatsApp, Email, CRM &amp; Sales Automation</span>
+                  </li>
+                  <li class="flex items-center gap-2.5 text-xs md:text-sm text-slate-200 font-medium" style="font-family: 'Google Sans', sans-serif;">
+                    <span class="text-[#a855f7] text-base font-bold">✓</span>
+                    <span>60FPS GPU Motion &amp; Spatial UI Architecture</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="pt-2">
+              <div class="flex flex-wrap gap-2 mb-6">
+                <span class="px-3.5 py-1.5 text-xs font-medium bg-white/5 text-slate-300 rounded-xl border border-white/10 shadow-sm">AI Agents</span>
+                <span class="px-3.5 py-1.5 text-xs font-medium bg-white/5 text-slate-300 rounded-xl border border-white/10 shadow-sm">Voice AI</span>
+                <span class="px-3.5 py-1.5 text-xs font-medium bg-white/5 text-slate-300 rounded-xl border border-white/10 shadow-sm">GSAP 3D</span>
+                <span class="px-3.5 py-1.5 text-xs font-medium bg-white/5 text-slate-300 rounded-xl border border-white/10 shadow-sm">n8n Automation</span>
+                <span class="px-3.5 py-1.5 text-xs font-medium bg-white/5 text-slate-300 rounded-xl border border-white/10 shadow-sm">Vercel</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <a
+                  href="https://ismail-ai-zeta.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2.5 px-8 py-4 bg-[#7c3aed] text-white font-semibold text-xs md:text-sm rounded-full hover:bg-purple-600 transition-all duration-300 shadow-md shadow-purple-900/30 group"
+                >
+                  <span>Live Project Demo</span>
+                  <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                  </svg>
+                </a>
+                <a
+                  href="/case-studies#ismail-ai"
+                  class="inline-flex items-center gap-2 px-6 py-4 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 text-white font-semibold text-xs md:text-sm transition-all duration-300"
+                >
+                  <span>Case Study</span>
+                  <span class="text-purple-400">→</span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="project-showcase-right relative flex items-center justify-center p-0 group overflow-hidden rounded-[1.8rem]" style="border: 1px solid rgba(168,85,247,0.22); background: #07050f;">
+            <img
+              src="/images/ismail-ai-automation.jpg"
+              alt="Ismail AI Automation Command Center Interface"
+              loading="lazy"
+              class="w-full h-auto rounded-[1.8rem] shadow-2xl object-cover group-hover:scale-[1.02] transition-transform duration-500"
+            />
+          </div>
+        </div>
+      </div>
+
       <!-- PROJECT 1: Watch24 BD (With Animated White Border Beam) -->
       <div class="border-beam-card w-full max-w-7xl mx-auto rounded-[2.5rem] p-6 sm:p-10 md:p-12 shadow-2xl transition-all duration-500">
         <div class="project-showcase-grid">

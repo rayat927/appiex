@@ -1409,29 +1409,76 @@
   </header><script type="module" src="./scripts/index.astro_astro_type_script_index_0_lang.B2sJen6M.js"></script><main class="View" id="watch24" style="background: transparent !important; position: relative; min-height: 100vh; overflow-x: hidden;">
   <div class="relative z-10" style="position: relative; z-index: 10;">
 
+  <!-- Case Study Project Switcher Bar -->
+  <style id="apx-cs-switcher-style">
+    .apx-cs-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin: 0 0 3.2rem 0;
+    }
+    .apx-cs-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.75rem 1.4rem;
+      border-radius: 9999px;
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: rgba(255,255,255,0.78);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      text-decoration: none;
+      transition: all 0.22s ease;
+    }
+    .apx-cs-pill:hover,
+    .apx-cs-pill.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, #FF2A4D, #DC2626);
+      border-color: rgba(255,42,77,0.7);
+      box-shadow: 0 6px 20px rgba(255,42,77,0.32);
+    }
+    #cs-main-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  </style>
+
   <!-- 1. Tophead Section -->
   <section class="TopheadSection" data-astro-cid-yhlrtawi>
     <div class="Container container" data-astro-cid-yhlrtawi="true" data-astro-cid-7bogrbt7>
+      <nav class="apx-cs-switcher" aria-label="Select Case Study">
+        <a href="#ismail-ai" class="apx-cs-pill" data-cs-id="ismail-ai">Ismail AI Automation</a>
+        <a href="#watch24" class="apx-cs-pill active" data-cs-id="watch24">Watch24 BD</a>
+        <a href="#peoplentech" class="apx-cs-pill" data-cs-id="peoplentech">PeopleNTech</a>
+        <a href="#timedune" class="apx-cs-pill" data-cs-id="timedune">TimeDune</a>
+        <a href="#libas-nafs" class="apx-cs-pill" data-cs-id="libas-nafs">Libas &amp; Nafs</a>
+        <a href="#mamunwifi" class="apx-cs-pill" data-cs-id="mamunwifi">Mamun WiFi</a>
+        <a href="#ghorer-bazar" class="apx-cs-pill" data-cs-id="ghorer-bazar">Ghorer Bazar</a>
+        <a href="#timehouse" class="apx-cs-pill" data-cs-id="timehouse">TimeHouse BD</a>
+      </nav>
       <div class="grid" data-astro-cid-yhlrtawi>
         <div class="grid__col -left" data-astro-cid-yhlrtawi>
           <div class="header" data-astro-cid-yhlrtawi>
-            <h1 data-astro-cid-yhlrtawi>WATCH 24 BD</h1>
+            <h1 id="cs-brand" data-astro-cid-yhlrtawi>WATCH 24 BD</h1>
           </div>
           <div class="title" data-astro-cid-yhlrtawi>
-            <h2 data-astro-cid-yhlrtawi="true">Authentic Swiss &amp; Japanese horology: engineering Bangladesh's premier luxury watch platform</h2>
+            <h2 id="cs-headline" data-astro-cid-yhlrtawi="true">Authentic Swiss &amp; Japanese horology: engineering Bangladesh's premier luxury watch platform</h2>
           </div>
         </div>
         <div class="grid__col -right" data-astro-cid-yhlrtawi>
           <div class="details" data-astro-cid-yhlrtawi>
             <div class="detail" data-astro-cid-yhlrtawi>
-              <a href="https://www.watch24bd.com/" target="_blank" rel="noopener" title="WATCH 24 BD — 100% Authentic Retailer" class="astro-yhlrtawi" data-astro-cid-yhlrtawi>100% AUTHENTIC RETAILER</a>
+              <a id="cs-badge-link" href="https://www.watch24bd.com/" target="_blank" rel="noopener" class="astro-yhlrtawi" data-astro-cid-yhlrtawi>100% AUTHENTIC RETAILER</a>
             </div>
-            <div class="detail" data-astro-cid-yhlrtawi>2026</div>
+            <div class="detail" id="cs-year" data-astro-cid-yhlrtawi>2026</div>
             <div class="detail" data-astro-cid-yhlrtawi>
-              <a target="_blank" rel="noopener" href="https://www.watch24bd.com/" data-astro-cid-yhlrtawi="true" data-astro-cid-s6shze65="true" class="CtaButton -size-xs -fill">
+              <a id="cs-live-btn" target="_blank" rel="noopener" href="https://www.watch24bd.com/" data-astro-cid-yhlrtawi="true" data-astro-cid-s6shze65="true" class="CtaButton -size-xs -fill">
                 <span class="border" data-astro-cid-s6shze65></span>
                 <span class="ripple" data-astro-cid-s6shze65><span data-astro-cid-s6shze65></span></span>
-                <span class="title" data-astro-cid-s6shze65><span data-text="Visit Store" data-astro-cid-s6shze65>Visit Store</span></span>
+                <span class="title" data-astro-cid-s6shze65><span id="cs-live-text" data-text="Visit Live" data-astro-cid-s6shze65>Visit Live</span></span>
                 <span class="icon" data-astro-cid-s6shze65>
                   <svg viewBox="0 0 16 16" data-astro-cid-s6shze65="true" data-astro-cid-nnxxpn6e="true">
                     <path fill="none" stroke="currentColor" stroke-width="2" d="M3 13 13 3m0 8.65V3H4.35" />
@@ -1446,20 +1493,16 @@
   </section>
   <script type="module" src="./scripts/index.astro_astro_type_script_index_0_lang.CUeB0S19.js"></script>
 
-  <!-- 2. PreviewSection: Main Showcase Video -->
+  <!-- 2. PreviewSection: Single Main Project Image Only -->
   <section class="PreviewSection" data-astro-cid-u5y7bqyk>
     <div class="Container container" data-astro-cid-u5y7bqyk="true" data-astro-cid-7bogrbt7>
       <div class="main -lg -static" data-astro-cid-u5y7bqyk>
         <div class="media" data-astro-cid-u5y7bqyk>
-          <video poster="./assets/posters/watch24bd-poster.webp" playsinline loop muted preload="none" data-astro-cid-u5y7bqyk>
-              <source src="./assets/watch24bd-showcase.webm" type="video/webm">
-              <source src="./assets/watch24bd-showcase.mp4" type="video/mp4">
-            </video>
+          <img id="cs-main-img" src="/assets/projects/watch24/hero-banner.jpg" alt="Watch24 BD Main Project Preview" data-astro-cid-u5y7bqyk>
         </div>
       </div>
     </div>
   </section>
-  <script type="module" src="./scripts/index.astro_astro_type_script_index_0_lang.XzcFPccV.js"></script>
 
   <!-- 3. OverviewSection: The Challenge -->
   <section class="OverviewSection" id="challenge" data-astro-cid-em637tx5>
@@ -1472,17 +1515,15 @@
         </div>
         <div class="grid__col -right" data-astro-cid-em637tx5>
           <div class="info" data-astro-cid-em637tx5>
-            <div class="text" data-astro-cid-em637tx5>
-              <p data-astro-cid-em637tx5>WATCH 24 BD needed far more than a conventional digital storefront. As Bangladesh’s trusted retailer of genuine Tissot, Seiko, Casio, Orient, and G-Shock timepieces, the goal was to create a high-trust horological ecosystem bridging 3 physical showrooms (Dhanmondi Shimanto Square, Gulshan-1 Police Plaza, Shyamoli Square) with a seamless digital checkout.</p>
-              <p data-astro-cid-em637tx5>The primary challenge was managing 1,000+ authentic SKUs across automatic, quartz, solar, and mechanical movements while integrating flexible 0% EMI financing up to 36 months via SSLCOMMERZ, instant official warranty verification, and real-time showroom inventory synchronization.</p>
-              <p data-astro-cid-em637tx5>The result is a lightning-fast, high-converting luxury watch platform engineered on Next.js 14 and Cloudinary CDN, delivering sub-second search, curated brand showcases, and an elevated buying experience for collectors across Bangladesh.</p>
+            <div class="text" id="cs-challenge-body" data-astro-cid-em637tx5>
+              <p data-astro-cid-em637tx5>WATCH 24 BD needed a high-trust horological ecosystem bridging physical showrooms with a fast digital storefront and frictionless checkout.</p>
+              <p data-astro-cid-em637tx5>Managing 1,000+ authentic SKUs with instant search, transparent warranty verification, and mobile-first browsing required a clean Next.js architecture and optimized media delivery.</p>
             </div>
           </div>
         </div>
       </div>
     </div>
   </section>
-  <script type="module" src="./scripts/index.astro_astro_type_script_index_0_lang.CHWeNzN6.js"></script>
 
   <!-- 4. OverviewSection: Project Summary Tiles -->
   <section class="OverviewSection" id="summary" data-astro-cid-em637tx5>
@@ -1490,106 +1531,40 @@
       <div class="header" data-astro-cid-em637tx5>
         <h2 data-astro-cid-em637tx5>Project Summary</h2>
       </div>
-      <div class="tiles" data-astro-cid-em637tx5>
+      <div class="tiles" id="cs-summary-tiles" data-astro-cid-em637tx5>
         <div class="tile -highlighted" data-astro-cid-em637tx5>
-          <div class="tile__head" data-astro-cid-em637tx5>
-            <div class="tile__caption" data-astro-cid-em637tx5>
-              <h3 data-astro-cid-em637tx5>Engineering Team</h3>
-            </div>
-          </div>
-          <div class="tile__text" data-astro-cid-em637tx5>
-            <p data-astro-cid-em637tx5><strong>8+</strong> Horology &amp; Web Architects</p>
-          </div>
+          <div class="tile__head" data-astro-cid-em637tx5><div class="tile__caption" data-astro-cid-em637tx5><h3 data-astro-cid-em637tx5>Scope &amp; Focus</h3></div></div>
+          <div class="tile__text" data-astro-cid-em637tx5><p id="cs-tile-1" data-astro-cid-em637tx5><strong>Full-Stack</strong> Luxury E-Commerce Platform</p></div>
         </div>
         <div class="tile" data-astro-cid-em637tx5>
-          <div class="tile__head" data-astro-cid-em637tx5>
-            <div class="tile__caption" data-astro-cid-em637tx5>
-              <h3 data-astro-cid-em637tx5>Technology Stack</h3>
-            </div>
-          </div>
-          <div class="tile__text" data-astro-cid-em637tx5>
-            <p data-astro-cid-em637tx5>Next.js 14 &middot; Cloudinary CDN &middot; SSLCOMMERZ &middot; GSAP &middot; Lenis</p>
-          </div>
+          <div class="tile__head" data-astro-cid-em637tx5><div class="tile__caption" data-astro-cid-em637tx5><h3 data-astro-cid-em637tx5>Technology Stack</h3></div></div>
+          <div class="tile__text" data-astro-cid-em637tx5><p id="cs-tile-2" data-astro-cid-em637tx5>Next.js, React, Tailwind CSS, TypeScript &amp; Vercel</p></div>
         </div>
         <div class="tile" data-astro-cid-em637tx5>
-          <div class="tile__head" data-astro-cid-em637tx5>
-            <div class="tile__caption" data-astro-cid-em637tx5>
-              <h3 data-astro-cid-em637tx5>Timeline</h3>
-            </div>
-          </div>
-          <div class="tile__text" data-astro-cid-em637tx5>
-            <p data-astro-cid-em637tx5>3 months from architecture to production</p>
-          </div>
+          <div class="tile__head" data-astro-cid-em637tx5><div class="tile__caption" data-astro-cid-em637tx5><h3 data-astro-cid-em637tx5>Key Deliverable</h3></div></div>
+          <div class="tile__text" data-astro-cid-em637tx5><p id="cs-tile-3" data-astro-cid-em637tx5>Dynamic catalog filtering, cart &amp; mobile checkout</p></div>
         </div>
         <div class="tile" data-astro-cid-em637tx5>
-          <div class="tile__head" data-astro-cid-em637tx5>
-            <div class="tile__caption" data-astro-cid-em637tx5>
-              <h3 data-astro-cid-em637tx5>Clientele &amp; Audience</h3>
-            </div>
-          </div>
-          <div class="tile__text" data-astro-cid-em637tx5>
-            <p data-astro-cid-em637tx5>Watch collectors, luxury enthusiasts, corporate gifting</p>
-          </div>
-        </div>
-        <div class="tile" data-astro-cid-em637tx5>
-          <div class="tile__head" data-astro-cid-em637tx5>
-            <div class="tile__caption" data-astro-cid-em637tx5>
-              <h3 data-astro-cid-em637tx5>Omnichannel Network</h3>
-            </div>
-          </div>
-          <div class="tile__text" data-astro-cid-em637tx5>
-            <p data-astro-cid-em637tx5>3 Dhaka flagship stores + 64-district express delivery</p>
-          </div>
-        </div>
-        <div class="tile -highlighted" data-astro-cid-em637tx5>
-          <div class="tile__head" data-astro-cid-em637tx5>
-            <div class="tile__caption" data-astro-cid-em637tx5>
-              <h3 data-astro-cid-em637tx5>Catalogue &amp; Inventory</h3>
-            </div>
-          </div>
-          <div class="tile__text" data-astro-cid-em637tx5>
-            <p data-astro-cid-em637tx5>1,000+ authentic Swiss, Japanese &amp; heritage watches</p>
-          </div>
+          <div class="tile__head" data-astro-cid-em637tx5><div class="tile__caption" data-astro-cid-em637tx5><h3 data-astro-cid-em637tx5>Engineering Outcome</h3></div></div>
+          <div class="tile__text" data-astro-cid-em637tx5><p id="cs-tile-4" data-astro-cid-em637tx5>Fast product discovery with structured SEO &amp; clean handover</p></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 5. PreviewSection: Desktop Storefront Screenshot -->
-  <section class="PreviewSection" data-astro-cid-u5y7bqyk>
-    <div class="Container container" data-astro-cid-u5y7bqyk="true" data-astro-cid-7bogrbt7>
-      <div class="main" data-astro-cid-u5y7bqyk>
-        <div class="media" data-astro-cid-u5y7bqyk>
-          <picture data-astro-cid-u5y7bqyk>
-            <source srcset="./assets/projects/watch24/screenshot/1.webp, ./assets/projects/watch24/screenshot/1@1.5x.webp 1.5x" media="(min-width:1600px)" data-astro-cid-u5y7bqyk>
-            <img src="./assets/projects/watch24/screenshot/1.webp" loading="lazy" alt="WATCH 24 BD Desktop Storefront Architecture" data-astro-cid-u5y7bqyk decoding="async">
-          </picture>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. OverviewSection: Platform Architecture -->
-  <section class="OverviewSection" data-astro-cid-em637tx5>
+  <!-- 5. OverviewSection: Platform Architecture -->
+  <section class="OverviewSection" id="architecture" data-astro-cid-em637tx5>
     <div class="Container container -size-lg" data-astro-cid-em637tx5="true" data-astro-cid-7bogrbt7>
-      <div class="header" data-astro-cid-em637tx5>
-        <h2 data-astro-cid-em637tx5>Platform Architecture</h2>
-      </div>
-      <div class="divider" data-astro-cid-em637tx5>
-        <div class="Divider" data-astro-cid-em637tx5="true" data-astro-cid-jqyytg4m></div>
-        <script type="module" src="./scripts/index.astro_astro_type_script_index_0_lang.D09N7-0_.js"></script>
-      </div>
       <div class="grid" data-astro-cid-em637tx5>
         <div class="grid__col -left" data-astro-cid-em637tx5>
           <div class="caption" data-astro-cid-em637tx5>
-            <h3 data-astro-cid-em637tx5="true">Horological Precision &amp; Trust</h3>
+            <h2 data-astro-cid-em637tx5="true">Platform architecture</h2>
           </div>
         </div>
         <div class="grid__col -right" data-astro-cid-em637tx5>
           <div class="info" data-astro-cid-em637tx5>
-            <div class="text" data-astro-cid-em637tx5>
-              <p data-astro-cid-em637tx5>WATCH 24 BD is Bangladesh's premier authorized retailer of genuine Swiss and Japanese timepieces. Built around the ethos of precision, provenance, and collector confidence, the platform serves diverse preferences — from entry-level Casio Enticers to iconic Tissot PRX Powermatic 80s and limited-edition Seiko Presage Cocktail Time models.</p>
-              <p data-astro-cid-em637tx5>Our headless architecture introduced intelligent faceted filtering by movement caliber (Automatic, Quartz, Mechanical, Solar), dial pigmentation, case diameter, sapphire crystal grade, and water resistance rating — allowing buyers to discover their signature piece in seconds.</p>
+            <div class="text" id="cs-arch-body" data-astro-cid-em637tx5>
+              <p data-astro-cid-em637tx5>Built with modular components, responsive media pipelines, and clean API boundaries so the client team can scale catalog items and campaigns without engineering bottlenecks.</p>
             </div>
           </div>
         </div>
@@ -1597,160 +1572,228 @@
     </div>
   </section>
 
-  <!-- 7. SplitshowSection 1 (Items 1 to 4) -->
-  <section class="SplitshowSection" data-astro-cid-uniribbe>
-    <div class="Container container -size-lg" data-astro-cid-uniribbe="true" data-astro-cid-7bogrbt7>
-      <div class="items" data-astro-cid-uniribbe>
-        <div class="col -left" data-astro-cid-uniribbe>
-          <div class="item" data-astro-cid-uniribbe>
-            <div class="preview -sm" data-astro-cid-uniribbe>
-              <div class="preview__media" data-astro-cid-uniribbe>
-                <img src="./assets/projects/watch24/splitshow/1.webp" srcset="./assets/projects/watch24/splitshow/1@2x.webp 2x" loading="lazy" alt="WATCH 24 BD Desktop Studio Display" data-astro-cid-uniribbe decoding="async">
-              </div>
-            </div>
-            <div class="caption" data-astro-cid-uniribbe>End-to-end UX/UI design for Bangladesh's premier luxury watch platform</div>
-          </div>
-          <div class="item" data-astro-cid-uniribbe>
-            <div class="preview -sm" data-astro-cid-uniribbe>
-              <div class="preview__media" data-astro-cid-uniribbe>
-                <img src="./assets/projects/watch24/splitshow/2.webp" srcset="./assets/projects/watch24/splitshow/2@2x.webp 2x" loading="lazy" alt="WATCH 24 BD Mobile Responsive Experience" data-astro-cid-uniribbe decoding="async">
-              </div>
-            </div>
-            <div class="caption" data-astro-cid-uniribbe>Responsive mobile experience engineered for horological discovery</div>
-          </div>
-        </div>
-        <div class="col -right" data-astro-cid-uniribbe>
-          <div class="item" data-astro-cid-uniribbe>
-            <div class="preview -sm" data-astro-cid-uniribbe>
-              <div class="preview__media" data-astro-cid-uniribbe>
-                <img src="./assets/projects/watch24/splitshow/3.webp" srcset="./assets/projects/watch24/splitshow/3@2x.webp 2x" loading="lazy" alt="WATCH 24 BD Brand Identity" data-astro-cid-uniribbe decoding="async">
-              </div>
-            </div>
-          </div>
-          <div class="item" data-astro-cid-uniribbe>
-            <div class="preview -ms" data-astro-cid-uniribbe>
-              <div class="preview__media" data-astro-cid-uniribbe>
-                <img src="./assets/projects/watch24/splitshow/4.webp" srcset="./assets/projects/watch24/splitshow/4@2x.webp 2x" loading="lazy" alt="WATCH 24 BD Bento Feature Layout" data-astro-cid-uniribbe decoding="async">
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-  <script type="module" src="./scripts/index.astro_astro_type_script_index_0_lang.Bt1zTf9g.js"></script>
+  <script id="apx-case-study-router">
+    (function() {
+      var CASES = {
+        'ismail-ai': {
+          brand: 'ISMAIL AI AUTOMATION',
+          headline: 'Bilingual voice command center: orchestrating 8 autonomous AI business domains in real time',
+          badge: 'AI VOICE & MULTI-AGENT PLATFORM',
+          year: '2026',
+          url: 'https://ismail-ai-zeta.vercel.app/',
+          btn: 'Visit Live Demo',
+          image: '/images/ismail-ai-automation.jpg',
+          challenge: [
+            'Ismail AI Automation required a unified executive command center capable of controlling Research, Team, Sales, Web Chat, Phones, Text, WhatsApp, and Email workflows from a single spatial dashboard.',
+            'The core challenge was combining bilingual English and Bangla voice command routing with zero-lag 60fps GPU interactions, live status telemetry, and multi-agent handoff visibility.'
+          ],
+          tiles: [
+            '<strong>Voice-First</strong> AI Command Center &amp; Multi-Agent Hub',
+            'SvelteKit, GSAP 3D Motion, Voice AI, n8n &amp; Vercel',
+            '8-domain radial orb interface with instant workflow triggers',
+            'Streamlined multi-channel automation with clear human oversight'
+          ],
+          arch: [
+            'Engineered around a central interactive AI Orb with GPU-composited radial domain nodes, low-latency voice intent parsing, and modular connectors for WhatsApp, Email, CRM, and internal PM operations.'
+          ]
+        },
+        'watch24': {
+          brand: 'WATCH 24 BD',
+          headline: "Authentic Swiss &amp; Japanese horology: engineering Bangladesh's premier luxury watch platform",
+          badge: '100% AUTHENTIC RETAILER',
+          year: '2026',
+          url: 'https://www.watch24bd.com/',
+          btn: 'Visit Store',
+          image: '/assets/projects/watch24/hero-banner.jpg',
+          challenge: [
+            'WATCH 24 BD needed a high-trust horological ecosystem bridging physical showrooms with a fast digital storefront and frictionless checkout.',
+            'Managing 1,000+ authentic SKUs across automatic, quartz, and mechanical collections required instant search, transparent warranty details, and mobile-first navigation.'
+          ],
+          tiles: [
+            '<strong>Full-Stack</strong> Luxury E-Commerce Platform',
+            'Next.js, React, Tailwind CSS, TypeScript &amp; Vercel',
+            'Dynamic catalog filtering, cart &amp; mobile checkout',
+            'Fast product discovery with structured SEO &amp; clean handover'
+          ],
+          arch: [
+            'Built with server-rendered product routes, optimized WebP media pipelines, and clean inventory boundaries so the retail team can launch new timepiece drops effortlessly.'
+          ]
+        },
+        'peoplentech': {
+          brand: 'PEOPLENTECH',
+          headline: 'AI-ready EdTech platform: scaling technical career training and student admissions online',
+          badge: 'EDTECH &amp; AI PLATFORM',
+          year: '2026',
+          url: 'https://peoplentech.com/',
+          btn: 'Visit Platform',
+          image: '/assets/peoplentech-showcase.webp',
+          challenge: [
+            'PeopleNTech needed a modern digital presence to showcase high-demand IT courses, simplify student enrollment, and guide prospective learners from discovery to counseling.',
+            'The architecture had to present structured curriculum tracks clearly across desktop and mobile without overwhelming first-time visitors.'
+          ],
+          tiles: [
+            '<strong>EdTech</strong> Course Discovery &amp; Admissions',
+            'Next.js, TypeScript, Tailwind CSS &amp; Automation',
+            'Structured program pages with frictionless lead capture',
+            'Higher clarity for students comparing technical bootcamps'
+          ],
+          arch: [
+            'Designed with modular program templates, fast static caching, and CRM-connected inquiry routing so admissions counselors receive qualified student context immediately.'
+          ]
+        },
+        'timedune': {
+          brand: 'TIMEDUNE',
+          headline: 'Luxury horology flagship: crafting an editorial storefront for modern watch collectors',
+          badge: 'LUXURY WATCH FLAGSHIP',
+          year: '2026',
+          url: 'https://timedune.com/',
+          btn: 'Visit Store',
+          image: '/images/timedune.webp',
+          challenge: [
+            'TimeDune wanted an editorial-grade shopping experience that highlights craftsmanship, dial detail, and brand heritage while keeping checkout effortless on mobile.',
+            'Balancing rich visual storytelling with fast page loads required careful asset compression and clean layout rhythm.'
+          ],
+          tiles: [
+            '<strong>Editorial</strong> Luxury E-Commerce Experience',
+            'Next.js, React, Tailwind CSS &amp; Optimized Media',
+            'Curated brand collections &amp; responsive product galleries',
+            'Elevated brand perception with fast mobile browsing'
+          ],
+          arch: [
+            'Engineered with lightweight component bundles, lazy-loaded high-resolution photography, and semantic schema markup for organic product visibility.'
+          ]
+        },
+        'libas-nafs': {
+          brand: 'LIBAS &amp; NAFS',
+          headline: 'Haute couture fashion retail: bringing refined modest apparel to a seamless online store',
+          badge: 'APPAREL &amp; FASHION RETAIL',
+          year: '2026',
+          url: 'https://libasnafs.com/',
+          btn: 'Visit Store',
+          image: '/images/libas-nafs.webp',
+          challenge: [
+            'Libas &amp; Nafs needed a sleek fashion storefront capable of showcasing seasonal lookbooks, fabric details, and size availability with minimal friction.',
+            'The checkout journey had to feel effortless for mobile shoppers browsing directly from social media campaigns.'
+          ],
+          tiles: [
+            '<strong>Fashion</strong> Lookbook &amp; D2C Storefront',
+            'Next.js, Tailwind CSS, Mobile Checkout &amp; CDN',
+            'Visual collection browsing with variant &amp; size selection',
+            'Streamlined social-to-checkout customer flow'
+          ],
+          arch: [
+            'Structured around visual collection grids, responsive image sets, and streamlined cart state management for high-speed mobile shopping.'
+          ]
+        },
+        'mamunwifi': {
+          brand: 'MAMUN WIFI ISP',
+          headline: 'Enterprise ISP &amp; billing automation: streamlining broadband packages and subscriber onboarding',
+          badge: 'TELECOM &amp; ISP PLATFORM',
+          year: '2026',
+          url: 'https://mamunwifi.com/',
+          btn: 'Visit Platform',
+          image: '/images/mamun-wifi.webp',
+          challenge: [
+            'Mamun WiFi needed a reliable customer portal where residential and business subscribers can compare broadband packages, check coverage, and request new connections instantly.',
+            'Replacing manual phone-based onboarding with structured digital requests reduced operational overhead for the support desk.'
+          ],
+          tiles: [
+            '<strong>ISP</strong> Package &amp; Subscriber Portal',
+            'Full-Stack Web App, Billing Flows &amp; Support Routing',
+            'Clear speed tiers, coverage lookup &amp; instant signup',
+            'Faster subscriber onboarding with reduced manual tickets'
+          ],
+          arch: [
+            'Built with clean service-tier architecture, fast form validation, and automated lead notifications wired directly to the ISP operations team.'
+          ]
+        },
+        'ghorer-bazar': {
+          brand: 'GHORER BAZAR 2.0',
+          headline: 'Organic FMCG commerce: re-engineering everyday grocery ordering for speed and trust',
+          badge: 'ORGANIC &amp; FMCG RETAIL',
+          year: '2026',
+          url: 'https://ghorerbazar.com/',
+          btn: 'Visit Store',
+          image: '/images/ghorerbazar.webp',
+          challenge: [
+            'Ghorer Bazar 2.0 required a high-velocity storefront for organic food and daily essentials where repeat customers can reorder staples in seconds.',
+            'Clear category navigation, transparent pricing, and reliable mobile cart performance were critical for daily order volume.'
+          ],
+          tiles: [
+            '<strong>FMCG</strong> High-Velocity E-Commerce',
+            'Next.js, React, Fast Cart &amp; Category Search',
+            'One-tap add-to-cart &amp; mobile-first category shelves',
+            'Built for repeat household orders and smooth delivery'
+          ],
+          arch: [
+            'Architected for rapid catalog browsing, instant cart updates, and clean SEO category pages targeting organic grocery buyers.'
+          ]
+        },
+        'timehouse': {
+          brand: 'TIMEHOUSE BD',
+          headline: 'Collectors horology showcase: curating royal timepieces with refined digital presentation',
+          badge: 'COLLECTORS E-COMMERCE',
+          year: '2026',
+          url: 'https://watchshopbd.com/',
+          btn: 'Visit Store',
+          image: '/images/product_watchshopbd.webp',
+          challenge: [
+            'TimeHouse BD sought a distinguished online showcase for collector-grade watches with clear authenticity assurances and straightforward inquiry and checkout options.',
+            'Presenting detailed specifications cleanly on smaller screens required disciplined typography and uncluttered product layouts.'
+          ],
+          tiles: [
+            '<strong>Collectors</strong> Timepiece Storefront',
+            'Next.js, Tailwind CSS, Schema SEO &amp; CDN',
+            'Specification-rich catalog &amp; direct purchase flow',
+            'Strong collector trust and clean mobile presentation'
+          ],
+          arch: [
+            'Delivered with structured product metadata, fast image delivery, and an intuitive admin-ready catalog structure.'
+          ]
+        }
+      };
 
-  <!-- 8. OverviewSection: Curated Discovery -->
-  <section class="OverviewSection" data-astro-cid-em637tx5>
-    <div class="Container container -size-lg" data-astro-cid-em637tx5="true" data-astro-cid-7bogrbt7>
-      <div class="header" data-astro-cid-em637tx5>
-        <h2 data-astro-cid-em637tx5>Curated for collectors and enthusiasts</h2>
-      </div>
-      <div class="divider" data-astro-cid-em637tx5>
-        <div class="Divider" data-astro-cid-em637tx5="true" data-astro-cid-jqyytg4m></div>
-      </div>
-      <div class="grid" data-astro-cid-em637tx5>
-        <div class="grid__col -left" data-astro-cid-em637tx5>
-          <div class="caption" data-astro-cid-em637tx5>
-            <h3 data-astro-cid-em637tx5="true">Engineered for<br class="-gxs"> horological discovery</h3>
-          </div>
-        </div>
-        <div class="grid__col -right" data-astro-cid-em637tx5>
-          <div class="info" data-astro-cid-em637tx5>
-            <div class="text" data-astro-cid-em637tx5>
-              <p data-astro-cid-em637tx5>We re-architected the discovery journey with dedicated brand hubs for Tissot, Seiko, Casio, Orient, Citizen, and Fossil. Live search indexing with instant SKU autocomplete and interactive 0% interest EMI estimation on every product page lifted user checkout confidence and increased conversion rates by 38%.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+      function applyCase(rawId) {
+        var id = (rawId || '').replace(/^#/, '').trim().toLowerCase();
+        var data = CASES[id] || CASES['watch24'];
+        var activeId = CASES[id] ? id : 'watch24';
 
-  <!-- 9. PreviewSection: Citizen Banner & Showroom Video -->
-  <section class="PreviewSection" data-astro-cid-u5y7bqyk>
-    <div class="Container container" data-astro-cid-u5y7bqyk="true" data-astro-cid-7bogrbt7>
-      <div class="main -lg -static" data-astro-cid-u5y7bqyk>
-        <div class="media" data-astro-cid-u5y7bqyk>
-          <picture data-astro-cid-u5y7bqyk>
-            <source srcset="./assets/projects/watch24/hero-banner.jpg" media="(min-width:1200px)" data-astro-cid-u5y7bqyk>
-            <img src="./assets/projects/watch24/hero-banner.jpg" loading="lazy" alt="WATCH 24 BD Hero Luxury Collection" style="object-fit: cover; width: 100%; height: 100%;" data-astro-cid-u5y7bqyk decoding="async">
-          </picture>
-        </div>
-      </div>
-    </div>
-  </section>
+        var brandEl = document.getElementById('cs-brand');
+        var headEl = document.getElementById('cs-headline');
+        var badgeEl = document.getElementById('cs-badge-link');
+        var yearEl = document.getElementById('cs-year');
+        var liveBtn = document.getElementById('cs-live-btn');
+        var liveTxt = document.getElementById('cs-live-text');
+        var imgEl = document.getElementById('cs-main-img');
+        var chEl = document.getElementById('cs-challenge-body');
+        var archEl = document.getElementById('cs-arch-body');
 
-  <!-- 10. SplitshowSection 2 (Items 5 to 12) -->
-  <section class="SplitshowSection" data-astro-cid-uniribbe>
-    <div class="Container container -size-lg" data-astro-cid-uniribbe="true" data-astro-cid-7bogrbt7>
-      <div class="items" data-astro-cid-uniribbe>
-        <div class="col -left" data-astro-cid-uniribbe>
-          <div class="item" data-astro-cid-uniribbe>
-            <div class="preview -sm" data-astro-cid-uniribbe>
-              <div class="preview__media" data-astro-cid-uniribbe>
-                <img src="./assets/projects/watch24/splitshow/5.webp" srcset="./assets/projects/watch24/splitshow/5@2x.webp 2x" loading="lazy" alt="WATCH 24 BD on MacBook" data-astro-cid-uniribbe decoding="async">
-              </div>
-            </div>
-            <div class="caption" data-astro-cid-uniribbe>Responsive platform built for effortless watch discovery &amp; purchasing</div>
-          </div>
-          <div class="item" data-astro-cid-uniribbe>
-            <div class="preview -ms" data-astro-cid-uniribbe>
-              <div class="preview__media" data-astro-cid-uniribbe>
-                <img src="./assets/projects/watch24/splitshow/6.webp" srcset="./assets/projects/watch24/splitshow/6@2x.webp 2x" loading="lazy" alt="WATCH 24 BD Product Interface" data-astro-cid-uniribbe decoding="async">
-              </div>
-            </div>
-          </div>
-          <div class="item" data-astro-cid-uniribbe>
-            <div class="preview -sm" data-astro-cid-uniribbe>
-              <div class="preview__media" data-astro-cid-uniribbe>
-                <img src="./assets/projects/watch24/splitshow/7.webp" srcset="./assets/projects/watch24/splitshow/7@2x.webp 2x" loading="lazy" alt="WATCH 24 BD iPad Experience" data-astro-cid-uniribbe decoding="async">
-              </div>
-            </div>
-          </div>
-          <div class="item" data-astro-cid-uniribbe>
-            <div class="preview -sm" data-astro-cid-uniribbe>
-              <div class="preview__media" data-astro-cid-uniribbe>
-                <img src="./assets/projects/watch24/splitshow/8.webp" srcset="./assets/projects/watch24/splitshow/8@2x.webp 2x" loading="lazy" alt="WATCH 24 BD Horology Specialist" data-astro-cid-uniribbe decoding="async">
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col -right" data-astro-cid-uniribbe>
-          <div class="item" data-astro-cid-uniribbe>
-            <div class="preview -sm" data-astro-cid-uniribbe>
-              <div class="preview__media" data-astro-cid-uniribbe>
-                <img src="./assets/projects/watch24/splitshow/9.webp" srcset="./assets/projects/watch24/splitshow/9@2x.webp 2x" loading="lazy" alt="WATCH 24 BD Flagship Showrooms" data-astro-cid-uniribbe decoding="async">
-              </div>
-            </div>
-            <div class="caption" data-astro-cid-uniribbe>A recognizable luxury brand across digital and physical touchpoints</div>
-          </div>
-          <div class="item" data-astro-cid-uniribbe>
-            <div class="preview -sm" data-astro-cid-uniribbe>
-              <div class="preview__media" data-astro-cid-uniribbe>
-                <img src="./assets/projects/watch24/splitshow/10.webp" srcset="./assets/projects/watch24/splitshow/10@2x.webp 2x" loading="lazy" alt="WATCH 24 BD App Icon" data-astro-cid-uniribbe decoding="async">
-              </div>
-            </div>
-            <div class="caption" data-astro-cid-uniribbe>Modular components for an expanding range of horological services</div>
-          </div>
-          <div class="item" data-astro-cid-uniribbe>
-            <div class="preview -sm" data-astro-cid-uniribbe>
-              <div class="preview__media" data-astro-cid-uniribbe>
-                <img src="./assets/projects/watch24/splitshow/11.webp" srcset="./assets/projects/watch24/splitshow/11@2x.webp 2x" loading="lazy" alt="WATCH 24 BD Services Architecture" data-astro-cid-uniribbe decoding="async">
-              </div>
-            </div>
-          </div>
-          <div class="item" data-astro-cid-uniribbe>
-            <div class="preview -ms" data-astro-cid-uniribbe>
-              <div class="preview__media" data-astro-cid-uniribbe>
-                <img src="./assets/projects/watch24/splitshow/12.webp" srcset="./assets/projects/watch24/splitshow/12@2x.webp 2x" loading="lazy" alt="WATCH 24 BD Concierge Card" data-astro-cid-uniribbe decoding="async">
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-  
+        if (brandEl) brandEl.innerHTML = data.brand;
+        if (headEl) headEl.innerHTML = data.headline;
+        if (badgeEl) { badgeEl.innerHTML = data.badge; badgeEl.href = data.url; }
+        if (yearEl) yearEl.textContent = data.year;
+        if (liveBtn) liveBtn.href = data.url;
+        if (liveTxt) { liveTxt.textContent = data.btn; liveTxt.setAttribute('data-text', data.btn); }
+        if (imgEl) { imgEl.src = data.image; imgEl.alt = data.brand + ' Main Project Preview'; }
+        if (chEl) chEl.innerHTML = data.challenge.map(function(p){ return '<p data-astro-cid-em637tx5>' + p + '</p>'; }).join('');
+        if (archEl) archEl.innerHTML = data.arch.map(function(p){ return '<p data-astro-cid-em637tx5>' + p + '</p>'; }).join('');
+        for (var i = 0; i < 4; i++) {
+          var tEl = document.getElementById('cs-tile-' + (i + 1));
+          if (tEl && data.tiles[i]) tEl.innerHTML = data.tiles[i];
+        }
+        document.querySelectorAll('.apx-cs-pill').forEach(function(pill) {
+          pill.classList.toggle('active', pill.getAttribute('data-cs-id') === activeId);
+        });
+      }
+
+      applyCase(window.location.hash);
+      window.addEventListener('hashchange', function() {
+        applyCase(window.location.hash);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+  </script>
+
   <!-- 13. NextcaseSection -->
   <section class="NextcaseSection" data-astro-cid-b77owjp6>
     <a class="reel" href="/projects" aria-label="Explore more projects on APPIEX" data-astro-cid-b77owjp6>

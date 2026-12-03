@@ -178,8 +178,17 @@
     }
   }, { once: true });
 
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted || !instance) {
+      gsapInitialized = false;
+      boot();
+    }
+    if (typeof window.ScrollTrigger !== 'undefined') {
+      try { window.ScrollTrigger.refresh(); } catch (_) {}
+    }
+  });
+
   window.addEventListener('pagehide', () => {
-    reduceMotion.removeEventListener('change', onMotionChange);
     unmount();
-  }, { once: true });
+  });
 })();
