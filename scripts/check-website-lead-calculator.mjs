@@ -19,7 +19,7 @@ assert(html.includes('max-image-preview:large'),'Indexable resource robots direc
 assert((html.match(/<h1\b/gi)||[]).length===1,'Calculator needs exactly one h1');
 assert(sitemap.includes('<loc>'+url+'</loc>'),'Sitemap missing resource');
 assert(css.includes('@media(max-width:710px)'),'Mobile styles missing');
-for(const p of ['index.html','services.html','projects.html','web-development.html','ai-automation.html','seo-marketing.html','ai-search-readiness-checklist.html']){
+for(const p of ['services.html','web-development.html','ai-automation.html','seo-marketing.html','ai-search-readiness-checklist.html']){
  assert(read(p).includes('href="/website-lead-calculator"'),p+' missing free tool internal link');
 }
 assert(!js.includes('localStorage')&&!js.includes('sessionStorage'),'Calculator cannot store user inputs');

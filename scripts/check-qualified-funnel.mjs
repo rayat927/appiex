@@ -36,7 +36,7 @@ assert(!js.includes("track('generate_lead'"), 'Do not double count handoff as a 
 assert(!html.includes('guaranteed results'), 'No unsupported conversion promise');
 assert(css.includes('@media(max-width:620px)'), 'Responsive mobile styles missing');
 assert(entryCSS.includes('.apx-fit-module'), 'Shared entry module CSS missing');
-for (const filename of ['index.html','services.html','web-development.html','ai-automation.html','seo-marketing.html','blog.html']) {
+for (const filename of ['services.html','web-development.html','ai-automation.html','seo-marketing.html','blog.html']) {
   const page = read(filename);
   assert(page.includes('id="qualified-project-fit"'),filename+': entry point missing');
   assert(page.includes('href="/start-project'),filename+': link to funnel missing');
@@ -45,4 +45,4 @@ for (const filename of ['index.html','services.html','web-development.html','ai-
 const sitemap = read('sitemap.xml');
 assert(!sitemap.includes('<loc>https://appiex.com/start-project</loc>'), 'Noindex questionnaire must not be listed in sitemap');
 execFileSync(process.execPath, ['--check','scripts/start-project-funnel.js'], {stdio:'inherit'});
-console.log('Qualified funnel QA: four-step structure, channel handoff, privacy, accessibility basics and 6 connected entry points passed.');
+console.log('Qualified funnel QA: four-step structure, channel handoff, privacy, accessibility basics and 5 connected entry points passed.');

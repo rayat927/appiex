@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { NextResponse } from 'next/server';
-import { improveHtml } from '../../lib/appiex-html-polish.mjs';
+import { improveHtml, ensureUniversalMotion } from '../../lib/appiex-html-polish.mjs';
 import { installTagManager } from '../../lib/appiex-tag-manager.mjs';
 
 export const runtime = 'nodejs';
@@ -55,7 +55,7 @@ export async function GET(request, context) {
   const htmlFile = resolveHtmlPath(slug);
 
   if (htmlFile) {
-    const htmlContent = installTagManager(improveHtml(fs.readFileSync(htmlFile, 'utf8'), slug), slug);
+    const htmlContent = installTagManager(ensureUniversalMotion(improveHtml(fs.readFileSync(htmlFile, 'utf8'), slug), slug), slug);
     return new NextResponse(htmlContent, {
       status: 200,
       headers: {

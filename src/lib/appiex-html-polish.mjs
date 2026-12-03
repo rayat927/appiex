@@ -120,3 +120,38 @@ export function improveHtml(html, slug) {
   return html;
 }
 
+export function ensureUniversalMotion(html, slug) {
+  const route = (slug || []).join('/').replace(/\.html$/i, '');
+  if (route === 'gaming' || !/<\/body>/i.test(html)) return html;
+
+  if (/<\/head>/i.test(html) && !/vendor\/lenis\.css/i.test(html)) {
+    html = html.replace(
+      /<\/head>/i,
+      '  <link rel="stylesheet" href="/styles/vendor/lenis.css?v=20261107">\n</head>'
+    );
+  }
+
+  const additions = [];
+  if (!/gsap\.min\.js/i.test(html)) {
+    additions.push('  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>');
+  }
+  if (!/ScrollTrigger\.min\.js/i.test(html)) {
+    additions.push('  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>');
+  }
+  if (!/vendor\/lenis\.min\.js/i.test(html)) {
+    additions.push('  <script defer src="/scripts/vendor/lenis.min.js?v=20261107"></script>');
+  }
+  if (!/appiex-home-lenis\.js/i.test(html)) {
+    additions.push('  <script defer src="/scripts/appiex-home-lenis.js?v=20261203"></script>');
+  }
+  if (!/instant-nav\.js/i.test(html)) {
+    additions.push('  <script defer src="/scripts/instant-nav.js?v=20261203"></script>');
+  }
+
+  if (additions.length > 0) {
+    html = html.replace(/<\/body>/i, additions.join('\n') + '\n</body>');
+  }
+
+  return html;
+}
+

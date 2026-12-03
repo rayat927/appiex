@@ -138,8 +138,9 @@
     return null;
   }
 
-  // 2. Instant 0.001s Page Reveal (Zero Curtain Blocking)
+  // 2. Instant Reveal + Smooth Zoom Entry Cleanup (Zero Curtain Blocking)
   function revealArrivingPage() {
+    isZoomingOut = false;
     ensureCurtainAndStyles();
     const holdStyle = document.getElementById('curtain-initial-hold');
     if (holdStyle && holdStyle.parentNode) holdStyle.parentNode.removeChild(holdStyle);
@@ -147,6 +148,37 @@
     if (document.body) {
       document.body.classList.remove('appiex-body-leaving', 'appiex-body-entering');
     }
+    const rootEl = document.getElementById('__next') || document.querySelector('main');
+    if (rootEl) {
+      rootEl.style.opacity = '';
+      rootEl.style.transform = '';
+      rootEl.style.transformOrigin = '';
+    }
+    const portal = document.getElementById('appiex-zoom-portal');
+    if (portal) portal.style.display = 'none';
+
+    const veil = document.getElementById('appiex-zoom-veil');
+    let wasZoomEntering = false;
+    try {
+      wasZoomEntering = sessionStorage.getItem('appiex_zoom_entering') === '1';
+      sessionStorage.removeItem('appiex_zoom_entering');
+    } catch (e) {}
+
+    if (wasZoomEntering && document.body) {
+      const entryVeil = veil || document.createElement('div');
+      entryVeil.id = 'appiex-zoom-veil';
+      entryVeil.style.cssText = 'position:fixed;inset:0;z-index:99999990;pointer-events:none;background:radial-gradient(circle at 50% 50%, rgba(255,42,77,0.12), #030408 70%);opacity:1;';
+      if (!entryVeil.parentNode) document.body.appendChild(entryVeil);
+      try {
+        const anim = entryVeil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
+        anim.onfinish = () => { entryVeil.style.display = 'none'; };
+      } catch (e) {
+        entryVeil.style.display = 'none';
+      }
+    } else if (veil) {
+      veil.style.display = 'none';
+    }
+
     const curtain = document.getElementById('appiex-cuberto-curtain');
     if (curtain) {
       curtain.classList.remove('is-holding', 'is-active', 'is-fading');
@@ -1034,7 +1066,7 @@
                 window.open(drawerLink.href, drawerLink.target || '_self');
                 return;
               }
-              navigateInstant(toCleanPath(tUrl.pathname) + tUrl.search + tUrl.hash, true);
+              navigateInstant(toCleanPath(tUrl.pathname) + tUrl.search + tUrl.hash, drawerLink);
             } catch (err) {
               window.location.href = drawerLink.href;
             }
@@ -1397,10 +1429,11 @@
   document.addEventListener('touchstart', onHoverOrDown, { passive: true });
 
   // ========================================================
-  // 5. 0.001s NATIVE SPECULATION RULES PRERENDER & BFCACHE
+  // 5. ISMAIL AI CLICKED-ELEMENT ZOOM TRANSITION (60FPS GPU)
   // ========================================================
-  // Cleanly navigate to URL in 0.001s (activates Chromium prerender cache with full document lifecycle)
-  function navigateInstant(rawHref) {
+  let isZoomingOut = false;
+
+  function navigateInstant(rawHref, triggerEl) {
     try {
       const targetUrl = new URL(rawHref, location.href);
       const normTarget = toCleanPath(targetUrl.pathname);
@@ -1413,7 +1446,91 @@
         document.body.classList.remove('menu-open');
       }
 
-      window.location.href = cleanTargetHref;
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduceMotion || isZoomingOut || !document.body) {
+        window.location.href = cleanTargetHref;
+        return;
+      }
+
+      isZoomingOut = true;
+      prefetch(cleanTargetHref);
+
+      const el = (triggerEl && triggerEl.getBoundingClientRect) ? triggerEl : null;
+      const rect = el ? el.getBoundingClientRect() : null;
+      const originX = rect && rect.width > 0 ? Math.round(rect.left + rect.width / 2) : Math.round(window.innerWidth / 2);
+      const originY = rect && rect.height > 0 ? Math.round(rect.top + rect.height / 2) : Math.round(window.innerHeight / 2);
+      const centerX = Math.round(window.innerWidth / 2);
+      const centerY = Math.round(window.innerHeight / 2);
+      const labelText = el ? (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 34) : '';
+
+      try { sessionStorage.setItem('appiex_zoom_entering', '1'); } catch (e) {}
+
+      // 1. Zoom page root directly from the clicked element's coordinates
+      const rootEl = document.getElementById('__next') || document.querySelector('main') || document.body;
+      if (rootEl && rootEl.animate) {
+        rootEl.style.transformOrigin = `${originX}px ${originY}px`;
+        rootEl.style.willChange = 'transform, opacity';
+        rootEl.animate(
+          [
+            { transform: 'scale(1)', opacity: 1 },
+            { transform: 'scale(1.48)', opacity: 0 }
+          ],
+          { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+        );
+      }
+
+      // 2. Floating zoomed pill portal moving from clicked element -> center
+      if (labelText) {
+        let portal = document.getElementById('appiex-zoom-portal');
+        if (!portal) {
+          portal = document.createElement('div');
+          portal.id = 'appiex-zoom-portal';
+          document.body.appendChild(portal);
+        }
+        portal.textContent = labelText;
+        portal.style.cssText = [
+          'position:fixed',
+          'left:0',
+          'top:0',
+          'z-index:99999995',
+          'pointer-events:none',
+          'display:inline-flex',
+          'align-items:center',
+          'justify-content:center',
+          'padding:8px 20px',
+          'border-radius:9999px',
+          'background:rgba(14,10,16,0.88)',
+          'border:1px solid rgba(255,42,77,0.58)',
+          'color:#ffffff',
+          'font-size:14px',
+          'font-weight:600',
+          'letter-spacing:-0.01em',
+          'white-space:nowrap',
+          'box-shadow:0 0 32px rgba(255,42,77,0.42)',
+          'will-change:transform,opacity'
+        ].join(';');
+        portal.animate(
+          [
+            { transform: `translate3d(${originX}px, ${originY}px, 0) translate(-50%, -50%) scale(0.95)`, opacity: 0.95 },
+            { transform: `translate3d(${centerX}px, ${centerY}px, 0) translate(-50%, -50%) scale(2.6)`, opacity: 0 }
+          ],
+          { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+        );
+      }
+
+      // 3. Smooth ambient veil
+      let veil = document.getElementById('appiex-zoom-veil');
+      if (!veil) {
+        veil = document.createElement('div');
+        veil.id = 'appiex-zoom-veil';
+        document.body.appendChild(veil);
+      }
+      veil.style.cssText = `position:fixed;inset:0;z-index:99999990;pointer-events:auto;background:radial-gradient(circle at ${originX}px ${originY}px, rgba(255,42,77,0.16), #030408 68%);opacity:0;will-change:opacity;display:block;`;
+      veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 310, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+
+      setTimeout(() => {
+        window.location.href = cleanTargetHref;
+      }, 340);
     } catch (e) {
       window.location.href = rawHref;
     }
@@ -1456,13 +1573,9 @@
         return;
       }
 
-      // Cross-page navigation in 0.001s (served by Speculation Rules prerender / browser cache)
-      const curDrawer = document.getElementById('rafsan-mobile-drawer');
-      if (curDrawer && curDrawer.classList.contains('open')) {
-        curDrawer.classList.remove('open');
-        document.body.classList.remove('menu-open');
-      }
-
+      // Cross-page navigation: trigger Ismail AI clicked-element zoom transition
+      e.preventDefault();
+      navigateInstant(a.href, a);
     } catch (err) {}
   });
 
