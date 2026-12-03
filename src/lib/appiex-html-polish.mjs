@@ -132,8 +132,8 @@ export function ensureUniversalMotion(html, slug) {
   }
 
   // Ensure latest cache-busted versions of instant-nav.js and appiex-home-lenis.js on all pages
-  html = html.replace(/\/scripts\/instant-nav\.js(?:\?v=[^"']*)?/gi, '/scripts/instant-nav.js?v=20261203_v3');
-  html = html.replace(/\/scripts\/appiex-home-lenis\.js(?:\?v=[^"']*)?/gi, '/scripts/appiex-home-lenis.js?v=20261203_v3');
+  html = html.replace(/\/scripts\/instant-nav\.js(?:\?v=[^"']*)?/gi, '/scripts/instant-nav.js?v=20261203_v4');
+  html = html.replace(/\/scripts\/appiex-home-lenis\.js(?:\?v=[^"']*)?/gi, '/scripts/appiex-home-lenis.js?v=20261203_v4');
 
   const additions = [];
   if (!/gsap\.min\.js/i.test(html)) {
@@ -146,10 +146,10 @@ export function ensureUniversalMotion(html, slug) {
     additions.push('  <script defer src="/scripts/vendor/lenis.min.js?v=20261107"></script>');
   }
   if (!/appiex-home-lenis\.js/i.test(html)) {
-    additions.push('  <script defer src="/scripts/appiex-home-lenis.js?v=20261203_v3"></script>');
+    additions.push('  <script defer src="/scripts/appiex-home-lenis.js?v=20261203_v4"></script>');
   }
   if (!/instant-nav\.js/i.test(html)) {
-    additions.push('  <script defer src="/scripts/instant-nav.js?v=20261203_v3"></script>');
+    additions.push('  <script defer src="/scripts/instant-nav.js?v=20261203_v4"></script>');
   }
 
   if (additions.length > 0) {

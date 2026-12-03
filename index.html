@@ -3308,14 +3308,14 @@
     }
     .apx-lusion-paper-canvas {
       position: absolute;
-      inset: -20% -15%;
-      width: 130%;
-      height: 140%;
+      inset: -26% -20%;
+      width: 140%;
+      height: 152%;
       pointer-events: none;
       opacity: 0;
       display: block;
       z-index: 2;
-      filter: drop-shadow(0 30px 44px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 32px 48px rgba(0, 0, 0, 0.55));
     }
     .apx-lusion-reel-mover.is-bending .apx-lusion-paper-canvas {
       opacity: 1;
@@ -3546,13 +3546,19 @@
           });
         }
 
-        // 2. Single Reel Video flies from top-left slot down into full-width PLAY REEL with true WebGL curved paper-fold
+        // 2. Single Reel Video flies from top-left slot down into full-width PLAY REEL with Lusion wave-bend WebGL mesh
         if (window.innerWidth > 860) {
           var paperCanvas = document.getElementById('apx-lusion-paper-canvas');
           var gl = null;
           var glState = null;
           var currentBend = 0;
+          var currentPhase = 0;
+          var currentVel = 0;
+          var targetVel = 0;
+          var lastP = 0;
           var glRafId = null;
+          var posterImg = new Image();
+          posterImg.src = './assets/posters/agency-presentation-poster.webp';
 
           function initPaperWebGL() {
             if (!paperCanvas || !reelVideo) return null;
@@ -3566,22 +3572,27 @@
               'attribute vec2 aPos;',
               'attribute vec2 aUv;',
               'uniform float uBend;',
+              'uniform float uPhase;',
+              'uniform float uVel;',
               'varying vec2 vUv;',
               'varying float vShade;',
               'void main() {',
               '  vUv = aUv;',
               '  float gx = aPos.x;',
               '  float gy = aPos.y;',
-              '  float baseX = gx / 1.30;',
-              '  float baseY = gy / 1.40;',
-              '  float arch = (gx * gx - 0.36) * uBend;',
-              '  float fold = sin(gx * 2.45 - gy * 0.95) * uBend;',
-              '  float dipY = (0.22 * (gx * gx - 0.32) + 0.08 * gx) * uBend;',
-              '  float sweepX = (0.15 * gy + 0.055 * gy * gy) * uBend;',
-              '  float z = (0.38 * arch + 0.18 * fold + 0.14 * gx * uBend - 0.11 * gy * uBend);',
-              '  float persp = 1.0 / (1.0 - z * 0.62);',
-              '  vShade = 0.55 * arch + 0.45 * fold;',
-              '  gl_Position = vec4((baseX + sweepX) * persp, (baseY + dipY) * persp, z * 0.08, 1.0);',
+              '  float baseX = gx / 1.40;',
+              '  float baseY = gy / 1.52;',
+              '  // Travelling Lusion cloth/paper wave ("dheu khelano")',
+              '  float wave1 = sin(gx * 2.4 - gy * 1.15 - uPhase * 4.2) * uBend;',
+              '  float wave2 = cos(gx * 1.65 + gy * 1.55 - uPhase * 2.8) * uBend;',
+              '  float velRipple = sin(gx * 3.0 - gy * 1.2 - uPhase * 5.0) * clamp(uVel, -0.55, 0.55);',
+              '  // Diagonal right-edge sweep + concave/S-wave top & bottom edges (exact Lusion silhouette)',
+              '  float waveY = (0.16 * wave1 + 0.14 * (gx * gx - 0.35) * uBend - 0.10 * gx * uBend + 0.08 * velRipple);',
+              '  float sweepX = (0.19 * gy + 0.09 * gx * gy + 0.06 * wave2) * uBend;',
+              '  float z = (0.38 * wave1 + 0.24 * (gx * gx - 0.32) * uBend - 0.20 * gx * uBend - 0.14 * gy * uBend + 0.16 * velRipple);',
+              '  float persp = 1.0 / (1.0 - z * 0.58);',
+              '  vShade = 0.55 * wave1 + 0.35 * wave2 + 0.25 * velRipple;',
+              '  gl_Position = vec4((baseX + sweepX) * persp, (baseY + waveY) * persp, z * 0.08, 1.0);',
               '}'
             ].join('\n');
 
@@ -3602,10 +3613,10 @@
               '  if (alpha <= 0.002) discard;',
               '  vec2 cuv = (vUv - 0.5) * uUvScale + 0.5;',
               '  vec4 col = texture2D(uTex, vec2(cuv.x, 1.0 - cuv.y));',
-              '  float shade = clamp(1.0 + vShade * 0.28, 0.72, 1.24);',
-              '  col.rgb *= mix(1.0, shade, min(uBend * 1.15, 1.0));',
+              '  float shade = clamp(1.0 + vShade * 0.26, 0.72, 1.24);',
+              '  col.rgb *= mix(1.0, shade, min(uBend * 1.2, 1.0));',
               '  float borderMask = smoothstep(-0.012, -0.002, d);',
-              '  col.rgb = mix(col.rgb, vec3(0.75, 0.82, 1.0), borderMask * 0.16);',
+              '  col.rgb = mix(col.rgb, vec3(0.75, 0.84, 1.0), borderMask * 0.18);',
               '  gl_FragColor = vec4(col.rgb * alpha, alpha);',
               '}'
             ].join('\n');
@@ -3626,7 +3637,7 @@
             gl.linkProgram(prog);
             if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
 
-            var cols = 36, rows = 22;
+            var cols = 48, rows = 28;
             var verts = [];
             var idx = [];
             for (var r = 0; r <= rows; r++) {
@@ -3676,6 +3687,8 @@
               tex: tex,
               count: idx.length,
               uBend: gl.getUniformLocation(prog, 'uBend'),
+              uPhase: gl.getUniformLocation(prog, 'uPhase'),
+              uVel: gl.getUniformLocation(prog, 'uVel'),
               uAspect: gl.getUniformLocation(prog, 'uAspect'),
               uUvScale: gl.getUniformLocation(prog, 'uUvScale')
             };
@@ -3686,8 +3699,8 @@
           function resizePaperCanvas(w, h) {
             if (!paperCanvas || !gl) return;
             var dpr = Math.min(window.devicePixelRatio || 1, 2);
-            var cw = Math.max(2, Math.round(w * 1.30 * dpr));
-            var ch = Math.max(2, Math.round(h * 1.40 * dpr));
+            var cw = Math.max(2, Math.round(w * 1.40 * dpr));
+            var ch = Math.max(2, Math.round(h * 1.52 * dpr));
             if (paperCanvas.width !== cw || paperCanvas.height !== ch) {
               paperCanvas.width = cw;
               paperCanvas.height = ch;
@@ -3697,18 +3710,25 @@
 
           function renderPaperFrame() {
             glRafId = null;
-            if (!gl || !glState || currentBend <= 0.008) return;
-            if (reelVideo && reelVideo.readyState >= 2) {
+            if (!gl || !glState || (currentBend <= 0.008 && Math.abs(currentVel) <= 0.005)) {
+              mover.classList.remove('is-bending');
+              return;
+            }
+            currentVel += (targetVel - currentVel) * 0.14;
+            targetVel *= 0.86;
+
+            var texSource = (reelVideo && reelVideo.readyState >= 2) ? reelVideo : (posterImg.complete && posterImg.naturalWidth > 0 ? posterImg : null);
+            if (texSource) {
               gl.bindTexture(gl.TEXTURE_2D, glState.tex);
               try {
-                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, reelVideo);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texSource);
               } catch (e) { return; }
 
               var boxW = mover.offsetWidth || 1;
               var boxH = mover.offsetHeight || 1;
               var boxAsp = boxW / boxH;
-              var vidW = reelVideo.videoWidth || 16;
-              var vidH = reelVideo.videoHeight || 9;
+              var vidW = (texSource === reelVideo ? reelVideo.videoWidth : posterImg.naturalWidth) || 16;
+              var vidH = (texSource === reelVideo ? reelVideo.videoHeight : posterImg.naturalHeight) || 9;
               var vidAsp = vidW / vidH;
               var sx = 1, sy = 1;
               if (boxAsp > vidAsp) {
@@ -3721,12 +3741,16 @@
               gl.clear(gl.COLOR_BUFFER_BIT);
               gl.useProgram(glState.prog);
               gl.uniform1f(glState.uBend, currentBend);
+              gl.uniform1f(glState.uPhase, currentPhase);
+              gl.uniform1f(glState.uVel, currentVel);
               gl.uniform1f(glState.uAspect, boxAsp);
               gl.uniform2f(glState.uUvScale, sx, sy);
               gl.drawElements(gl.TRIANGLES, glState.count, gl.UNSIGNED_SHORT, 0);
             }
-            if (currentBend > 0.008) {
+            if (currentBend > 0.008 || Math.abs(currentVel) > 0.005) {
               glRafId = requestAnimationFrame(renderPaperFrame);
+            } else {
+              mover.classList.remove('is-bending');
             }
           }
 
@@ -3754,11 +3778,16 @@
             var curY = c.startY + (c.endY - c.startY) * easeP;
             var curScale = c.scaleStart + (1 - c.scaleStart) * easeP;
             var bend = Math.sin(p * Math.PI);
+            var delta = p - lastP;
+            lastP = p;
+            targetVel = Math.max(-0.55, Math.min(0.55, delta * 18));
+            currentPhase = p;
 
-            if (glState && reelVideo && reelVideo.readyState >= 2) {
+            var hasSource = (reelVideo && reelVideo.readyState >= 2) || (posterImg.complete && posterImg.naturalWidth > 0);
+            if (glState && hasSource) {
               window.gsap.set(mover, { x: curX, y: curY, scale: curScale, force3D: true });
               currentBend = bend;
-              if (bend > 0.008) {
+              if (bend > 0.008 || Math.abs(targetVel) > 0.01) {
                 mover.classList.add('is-bending');
                 if (!glRafId) glRafId = requestAnimationFrame(renderPaperFrame);
               } else {

@@ -138,7 +138,7 @@
     return null;
   }
 
-  // 2. Instant Reveal + Smooth Zoom Entry Cleanup (Zero Curtain Blocking)
+  // 2. Instant Reveal + Lusion Forward Fade-In & Browser-Back Zoom-Out Reverse
   function revealArrivingPage() {
     isZoomingOut = false;
     ensureCurtainAndStyles();
@@ -150,39 +150,98 @@
     }
     const rootEl = document.getElementById('__next') || document.querySelector('main');
     if (rootEl) {
+      rootEl.getAnimations && rootEl.getAnimations().forEach(a => a.cancel());
       rootEl.style.opacity = '';
       rootEl.style.transform = '';
       rootEl.style.transformOrigin = '';
     }
-    const portal = document.getElementById('appiex-zoom-portal');
-    if (portal) portal.style.display = 'none';
+    const oldPortal = document.getElementById('appiex-zoom-portal');
+    if (oldPortal) oldPortal.style.display = 'none';
+    const oldCard = document.getElementById('appiex-zoom-card');
+    if (oldCard) oldCard.remove();
 
     const veil = document.getElementById('appiex-zoom-veil');
+    let backData = null;
     let wasZoomEntering = false;
     try {
+      const rawBack = sessionStorage.getItem('appiex_back_zoom');
+      if (rawBack) {
+        const parsed = JSON.parse(rawBack);
+        if (parsed && parsed.url === location.href && (Date.now() - (parsed.ts || 0)) < 120000) {
+          backData = parsed;
+          sessionStorage.removeItem('appiex_back_zoom');
+        }
+      }
       wasZoomEntering = sessionStorage.getItem('appiex_zoom_entering') === '1';
       sessionStorage.removeItem('appiex_zoom_entering');
     } catch (e) {}
 
-    if (wasZoomEntering && document.body) {
-      const entryRoot = document.getElementById('__next') || document.querySelector('main');
-      if (entryRoot && entryRoot.animate) {
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (backData && !reduceMotion && document.body) {
+      // EXACT LUSION BACK TRANSITION: 0.1s fade from dark + Zoom-Out back into the original card/element
+      const entryVeil = veil || document.createElement('div');
+      entryVeil.id = 'appiex-zoom-veil';
+      entryVeil.style.cssText = 'position:fixed;inset:0;z-index:99999996;pointer-events:none;background:#08080c;opacity:1;display:block;';
+      if (!entryVeil.parentNode) document.body.appendChild(entryVeil);
+      try {
+        const va = entryVeil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: 'ease-out', fill: 'forwards' });
+        va.onfinish = () => { entryVeil.style.display = 'none'; };
+      } catch (e) { entryVeil.style.display = 'none'; }
+
+      if (rootEl && rootEl.animate) {
+        rootEl.style.transformOrigin = `${backData.originX}px ${backData.originY}px`;
         try {
-          entryRoot.animate(
+          const ra = rootEl.animate(
             [
-              { transform: 'scale(1.06)', opacity: 0.15 },
+              { transform: 'scale(1.42)', opacity: 0.45 },
               { transform: 'scale(1)', opacity: 1 }
             ],
             { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+          );
+          ra.onfinish = () => { rootEl.style.transformOrigin = ''; };
+        } catch (e) {}
+      }
+
+      if (backData.type === 'card' && backData.imgSrc && backData.rect) {
+        const r = backData.rect;
+        const revCard = document.createElement('img');
+        revCard.id = 'appiex-zoom-card';
+        revCard.src = backData.imgSrc;
+        revCard.alt = '';
+        revCard.style.cssText = 'position:fixed;z-index:99999994;pointer-events:none;object-fit:cover;will-change:left,top,width,height,transform,border-radius,opacity;box-shadow:0 30px 90px rgba(0,0,0,0.65);';
+        document.body.appendChild(revCard);
+        try {
+          const ca = revCard.animate(
+            [
+              { left: '0px', top: '0px', width: '100vw', height: '100vh', borderRadius: '0px', transform: 'scale(1.06)', opacity: 1 },
+              { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: '20px', transform: 'scale(1)', opacity: 1, offset: 0.88 },
+              { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: '20px', transform: 'scale(1)', opacity: 0 }
+            ],
+            { duration: 440, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
+          );
+          ca.onfinish = () => { revCard.remove(); };
+        } catch (e) { revCard.remove(); }
+      }
+    } else if (wasZoomEntering && !reduceMotion && document.body) {
+      // EXACT LUSION FORWARD ARRIVAL: crisp 0.1s fade-in from dark
+      if (rootEl && rootEl.animate) {
+        try {
+          rootEl.animate(
+            [
+              { transform: 'scale(1.035)', opacity: 0.2 },
+              { transform: 'scale(1)', opacity: 1 }
+            ],
+            { duration: 240, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
           );
         } catch (e) {}
       }
       const entryVeil = veil || document.createElement('div');
       entryVeil.id = 'appiex-zoom-veil';
-      entryVeil.style.cssText = 'position:fixed;inset:0;z-index:99999990;pointer-events:none;background:radial-gradient(circle at 50% 50%, rgba(255,42,77,0.14), #030408 70%);opacity:1;';
+      entryVeil.style.cssText = 'position:fixed;inset:0;z-index:99999990;pointer-events:none;background:#08080c;opacity:1;display:block;';
       if (!entryVeil.parentNode) document.body.appendChild(entryVeil);
       try {
-        const anim = entryVeil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
+        const anim = entryVeil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: 'ease-out', fill: 'forwards' });
         anim.onfinish = () => { entryVeil.style.display = 'none'; };
       } catch (e) {
         entryVeil.style.display = 'none';
@@ -1469,15 +1528,49 @@
 
       const el = (triggerEl && triggerEl.getBoundingClientRect) ? triggerEl : null;
       const rect = el ? el.getBoundingClientRect() : null;
-      const originX = rect && rect.width > 0 ? Math.round(rect.left + rect.width / 2) : Math.round(window.innerWidth / 2);
-      const originY = rect && rect.height > 0 ? Math.round(rect.top + rect.height / 2) : Math.round(window.innerHeight / 2);
       const centerX = Math.round(window.innerWidth / 2);
       const centerY = Math.round(window.innerHeight / 2);
       const labelText = el ? (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 34) : '';
 
-      try { sessionStorage.setItem('appiex_zoom_entering', '1'); } catch (e) {}
+      // Detect if user clicked inside a project / case-study card with a preview image (Lusion Featured Work zoom)
+      let cardImg = null;
+      let cardRect = null;
+      if (el) {
+        const cardContainer = el.closest('article, .project-card, .case-study-card, [data-project-card]');
+        if (cardContainer) {
+          const img = cardContainer.querySelector('img');
+          if (img && img.getBoundingClientRect) {
+            const ir = img.getBoundingClientRect();
+            if (ir.width > 120 && ir.height > 80 && ir.bottom > 0 && ir.top < window.innerHeight) {
+              cardImg = img;
+              cardRect = { left: ir.left, top: ir.top, width: ir.width, height: ir.height };
+            }
+          }
+        }
+      }
 
-      // 1. Zoom page root directly into the clicked element's coordinates
+      const originX = cardRect
+        ? Math.round(cardRect.left + cardRect.width / 2)
+        : (rect && rect.width > 0 ? Math.round(rect.left + rect.width / 2) : centerX);
+      const originY = cardRect
+        ? Math.round(cardRect.top + cardRect.height / 2)
+        : (rect && rect.height > 0 ? Math.round(rect.top + rect.height / 2) : centerY);
+
+      try {
+        sessionStorage.setItem('appiex_zoom_entering', '1');
+        sessionStorage.setItem('appiex_back_zoom', JSON.stringify({
+          url: location.href,
+          type: cardImg ? 'card' : 'el',
+          originX: originX,
+          originY: originY,
+          imgSrc: cardImg ? (cardImg.currentSrc || cardImg.src) : '',
+          rect: cardRect,
+          label: labelText,
+          ts: Date.now()
+        }));
+      } catch (e) {}
+
+      // 1. Zoom page root directly into the clicked card or button coordinates
       const rootEl = document.getElementById('__next') || document.querySelector('main') || document.body;
       if (rootEl && rootEl.animate) {
         rootEl.style.transformOrigin = `${originX}px ${originY}px`;
@@ -1485,14 +1578,31 @@
         rootEl.animate(
           [
             { transform: 'scale(1)', opacity: 1 },
-            { transform: 'scale(1.56)', opacity: 0 }
+            { transform: cardImg ? 'scale(1.24)' : 'scale(1.72)', opacity: 0.15 }
           ],
-          { duration: 440, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+          { duration: 310, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
         );
       }
 
-      // 2. Floating zoomed pill portal moving from clicked element -> center
-      if (labelText) {
+      // 2A. If clicked a Project / Case Study card: zoom its preview image straight to fullscreen (Lusion style)
+      if (cardImg && cardRect) {
+        const oldCard = document.getElementById('appiex-zoom-card');
+        if (oldCard) oldCard.remove();
+        const zoomCard = document.createElement('img');
+        zoomCard.id = 'appiex-zoom-card';
+        zoomCard.src = cardImg.currentSrc || cardImg.src;
+        zoomCard.alt = '';
+        zoomCard.style.cssText = 'position:fixed;z-index:99999992;pointer-events:none;object-fit:cover;will-change:left,top,width,height,transform,border-radius;box-shadow:0 30px 90px rgba(0,0,0,0.65);';
+        document.body.appendChild(zoomCard);
+        zoomCard.animate(
+          [
+            { left: `${cardRect.left}px`, top: `${cardRect.top}px`, width: `${cardRect.width}px`, height: `${cardRect.height}px`, borderRadius: '20px', transform: 'scale(1)' },
+            { left: '0px', top: '0px', width: '100vw', height: '100vh', borderRadius: '0px', transform: 'scale(1.08)' }
+          ],
+          { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+        );
+      } else if (labelText) {
+        // 2B. If clicked Services / Case Study / nav / CTA link: zoom clicked label big toward center
         let portal = document.getElementById('appiex-zoom-portal');
         if (!portal) {
           portal = document.createElement('div');
@@ -1504,45 +1614,45 @@
           'position:fixed',
           'left:0',
           'top:0',
-          'z-index:99999995',
+          'z-index:99999992',
           'pointer-events:none',
           'display:inline-flex',
           'align-items:center',
           'justify-content:center',
-          'padding:8px 20px',
+          'padding:10px 24px',
           'border-radius:9999px',
-          'background:rgba(14,10,16,0.9)',
-          'border:1px solid rgba(255,42,77,0.65)',
+          'background:rgba(14,10,16,0.92)',
+          'border:1px solid rgba(255,42,77,0.7)',
           'color:#ffffff',
-          'font-size:14px',
+          'font-size:15px',
           'font-weight:600',
           'letter-spacing:-0.01em',
           'white-space:nowrap',
-          'box-shadow:0 0 36px rgba(255,42,77,0.48)',
+          'box-shadow:0 0 42px rgba(255,42,77,0.45)',
           'will-change:transform,opacity'
         ].join(';');
         portal.animate(
           [
-            { transform: `translate3d(${originX}px, ${originY}px, 0) translate(-50%, -50%) scale(0.95)`, opacity: 0.96 },
-            { transform: `translate3d(${centerX}px, ${centerY}px, 0) translate(-50%, -50%) scale(2.85)`, opacity: 0 }
+            { transform: `translate3d(${originX}px, ${originY}px, 0) translate(-50%, -50%) scale(1)`, opacity: 1 },
+            { transform: `translate3d(${centerX}px, ${centerY}px, 0) translate(-50%, -50%) scale(3.25)`, opacity: 0.95 }
           ],
-          { duration: 450, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+          { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
         );
       }
 
-      // 3. Smooth ambient veil
+      // 3. Fast 0.1s fade-out to dark right after the zoom finishes
       let veil = document.getElementById('appiex-zoom-veil');
       if (!veil) {
         veil = document.createElement('div');
         veil.id = 'appiex-zoom-veil';
         document.body.appendChild(veil);
       }
-      veil.style.cssText = `position:fixed;inset:0;z-index:99999990;pointer-events:auto;background:radial-gradient(circle at ${originX}px ${originY}px, rgba(255,42,77,0.18), #030408 68%);opacity:0;will-change:opacity;display:block;`;
-      veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+      veil.style.cssText = 'position:fixed;inset:0;z-index:99999996;pointer-events:auto;background:#08080c;opacity:0;will-change:opacity;display:block;';
+      veil.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 250, duration: 110, easing: 'ease-in', fill: 'forwards' });
 
       setTimeout(() => {
         window.location.href = cleanTargetHref;
-      }, 410);
+      }, 375);
     } catch (e) {
       window.location.href = rawHref;
     }
