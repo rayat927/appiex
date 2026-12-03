@@ -2798,21 +2798,21 @@
     }
     @media (min-width: 1024px) {
       .home-hero-section {
-        margin-top: 2rem !important;
-        padding-top: 0.25rem !important;
+        margin-top: clamp(4.5rem, 8.5vh, 6.5rem) !important;
+        padding-top: 0.75rem !important;
       }
       #home h1.font-template-title {
-        margin-top: 1.1rem !important;
-        font-size: clamp(2.75rem, 4.35vw, 3.85rem) !important;
-        line-height: 1.06 !important;
+        margin-top: 1.5rem !important;
+        font-size: clamp(2.85rem, 4.5vw, 4rem) !important;
+        line-height: 1.08 !important;
       }
       #home > p.fade-up {
-        margin-top: 1.15rem !important;
-        font-size: 1.02rem !important;
-        line-height: 1.55 !important;
+        margin-top: 1.65rem !important;
+        font-size: 1.04rem !important;
+        line-height: 1.62 !important;
       }
       #home #hero-buttons-wrap {
-        margin-top: 1.45rem !important;
+        margin-top: clamp(2.4rem, 4.8vh, 3.35rem) !important;
       }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -3288,17 +3288,42 @@
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6);
       transform-origin: top left;
       transform-style: preserve-3d;
-      will-change: transform, border-radius;
+      will-change: transform;
+    }
+    .apx-lusion-reel-mover.is-bending {
+      overflow: visible;
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
     }
     .apx-lusion-reel-mover video {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: opacity 0.06s linear;
+    }
+    .apx-lusion-reel-mover.is-bending video {
+      opacity: 0;
+    }
+    .apx-lusion-paper-canvas {
+      position: absolute;
+      inset: -20% -15%;
+      width: 130%;
+      height: 140%;
+      pointer-events: none;
+      opacity: 0;
+      display: block;
+      z-index: 2;
+      filter: drop-shadow(0 30px 44px rgba(0, 0, 0, 0.55));
+    }
+    .apx-lusion-reel-mover.is-bending .apx-lusion-paper-canvas {
+      opacity: 1;
     }
     .apx-lusion-reel-overlay {
       position: absolute;
       inset: 0;
+      z-index: 3;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -3447,6 +3472,7 @@
       <source src="./assets/agency_project_presentation.webm" type="video/webm">
       <source src="./assets/agency_project_presentation.mp4" type="video/mp4">
     </video>
+    <canvas class="apx-lusion-paper-canvas" id="apx-lusion-paper-canvas" aria-hidden="true"></canvas>
     <div class="apx-lusion-reel-overlay" id="apx-lusion-reel-trigger" role="button" tabindex="0" aria-label="Play Agency Reel">
       <span class="apx-lusion-reel-word">PLAY</span>
       <span class="apx-lusion-play-pill">
@@ -3520,8 +3546,190 @@
           });
         }
 
-        // 2. Single Reel Video flies from top-left slot down into full-width PLAY REEL with 3D tilt
+        // 2. Single Reel Video flies from top-left slot down into full-width PLAY REEL with true WebGL curved paper-fold
         if (window.innerWidth > 860) {
+          var paperCanvas = document.getElementById('apx-lusion-paper-canvas');
+          var gl = null;
+          var glState = null;
+          var currentBend = 0;
+          var glRafId = null;
+
+          function initPaperWebGL() {
+            if (!paperCanvas || !reelVideo) return null;
+            try {
+              gl = paperCanvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true }) ||
+                   paperCanvas.getContext('experimental-webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+            } catch (e) { gl = null; }
+            if (!gl) return null;
+
+            var vsSrc = [
+              'attribute vec2 aPos;',
+              'attribute vec2 aUv;',
+              'uniform float uBend;',
+              'varying vec2 vUv;',
+              'varying float vShade;',
+              'void main() {',
+              '  vUv = aUv;',
+              '  float gx = aPos.x;',
+              '  float gy = aPos.y;',
+              '  float baseX = gx / 1.30;',
+              '  float baseY = gy / 1.40;',
+              '  float arch = (gx * gx - 0.36) * uBend;',
+              '  float fold = sin(gx * 2.45 - gy * 0.95) * uBend;',
+              '  float dipY = (0.22 * (gx * gx - 0.32) + 0.08 * gx) * uBend;',
+              '  float sweepX = (0.15 * gy + 0.055 * gy * gy) * uBend;',
+              '  float z = (0.38 * arch + 0.18 * fold + 0.14 * gx * uBend - 0.11 * gy * uBend);',
+              '  float persp = 1.0 / (1.0 - z * 0.62);',
+              '  vShade = 0.55 * arch + 0.45 * fold;',
+              '  gl_Position = vec4((baseX + sweepX) * persp, (baseY + dipY) * persp, z * 0.08, 1.0);',
+              '}'
+            ].join('\n');
+
+            var fsSrc = [
+              'precision mediump float;',
+              'uniform sampler2D uTex;',
+              'uniform float uBend;',
+              'uniform float uAspect;',
+              'uniform vec2 uUvScale;',
+              'varying vec2 vUv;',
+              'varying float vShade;',
+              'void main() {',
+              '  vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);',
+              '  vec2 b = vec2(0.5 * uAspect, 0.5) - vec2(0.055);',
+              '  vec2 q = abs(p) - b;',
+              '  float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.055;',
+              '  float alpha = 1.0 - smoothstep(-0.004, 0.004, d);',
+              '  if (alpha <= 0.002) discard;',
+              '  vec2 cuv = (vUv - 0.5) * uUvScale + 0.5;',
+              '  vec4 col = texture2D(uTex, vec2(cuv.x, 1.0 - cuv.y));',
+              '  float shade = clamp(1.0 + vShade * 0.28, 0.72, 1.24);',
+              '  col.rgb *= mix(1.0, shade, min(uBend * 1.15, 1.0));',
+              '  float borderMask = smoothstep(-0.012, -0.002, d);',
+              '  col.rgb = mix(col.rgb, vec3(0.75, 0.82, 1.0), borderMask * 0.16);',
+              '  gl_FragColor = vec4(col.rgb * alpha, alpha);',
+              '}'
+            ].join('\n');
+
+            function compile(type, src) {
+              var sh = gl.createShader(type);
+              gl.shaderSource(sh, src);
+              gl.compileShader(sh);
+              if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null;
+              return sh;
+            }
+            var vs = compile(gl.VERTEX_SHADER, vsSrc);
+            var fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+            if (!vs || !fs) return null;
+            var prog = gl.createProgram();
+            gl.attachShader(prog, vs);
+            gl.attachShader(prog, fs);
+            gl.linkProgram(prog);
+            if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+
+            var cols = 36, rows = 22;
+            var verts = [];
+            var idx = [];
+            for (var r = 0; r <= rows; r++) {
+              var v = r / rows;
+              var gy = v * 2 - 1;
+              for (var col = 0; col <= cols; col++) {
+                var u = col / cols;
+                var gx = u * 2 - 1;
+                verts.push(gx, gy, u, v);
+              }
+            }
+            for (var r2 = 0; r2 < rows; r2++) {
+              for (var c2 = 0; c2 < cols; c2++) {
+                var i0 = r2 * (cols + 1) + c2;
+                var i1 = i0 + 1;
+                var i2 = i0 + (cols + 1);
+                var i3 = i2 + 1;
+                idx.push(i0, i1, i2, i1, i3, i2);
+              }
+            }
+
+            var vbo = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+
+            var ibo = gl.createBuffer();
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+            gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+
+            var tex = gl.createTexture();
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+            gl.useProgram(prog);
+            var aPos = gl.getAttribLocation(prog, 'aPos');
+            var aUv = gl.getAttribLocation(prog, 'aUv');
+            gl.enableVertexAttribArray(aPos);
+            gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 16, 0);
+            gl.enableVertexAttribArray(aUv);
+            gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 16, 8);
+
+            return {
+              prog: prog,
+              tex: tex,
+              count: idx.length,
+              uBend: gl.getUniformLocation(prog, 'uBend'),
+              uAspect: gl.getUniformLocation(prog, 'uAspect'),
+              uUvScale: gl.getUniformLocation(prog, 'uUvScale')
+            };
+          }
+
+          glState = initPaperWebGL();
+
+          function resizePaperCanvas(w, h) {
+            if (!paperCanvas || !gl) return;
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            var cw = Math.max(2, Math.round(w * 1.30 * dpr));
+            var ch = Math.max(2, Math.round(h * 1.40 * dpr));
+            if (paperCanvas.width !== cw || paperCanvas.height !== ch) {
+              paperCanvas.width = cw;
+              paperCanvas.height = ch;
+              gl.viewport(0, 0, cw, ch);
+            }
+          }
+
+          function renderPaperFrame() {
+            glRafId = null;
+            if (!gl || !glState || currentBend <= 0.008) return;
+            if (reelVideo && reelVideo.readyState >= 2) {
+              gl.bindTexture(gl.TEXTURE_2D, glState.tex);
+              try {
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, reelVideo);
+              } catch (e) { return; }
+
+              var boxW = mover.offsetWidth || 1;
+              var boxH = mover.offsetHeight || 1;
+              var boxAsp = boxW / boxH;
+              var vidW = reelVideo.videoWidth || 16;
+              var vidH = reelVideo.videoHeight || 9;
+              var vidAsp = vidW / vidH;
+              var sx = 1, sy = 1;
+              if (boxAsp > vidAsp) {
+                sy = vidAsp / boxAsp;
+              } else {
+                sx = boxAsp / vidAsp;
+              }
+
+              gl.clearColor(0, 0, 0, 0);
+              gl.clear(gl.COLOR_BUFFER_BIT);
+              gl.useProgram(glState.prog);
+              gl.uniform1f(glState.uBend, currentBend);
+              gl.uniform1f(glState.uAspect, boxAsp);
+              gl.uniform2f(glState.uUvScale, sx, sy);
+              gl.drawElements(gl.TRIANGLES, glState.count, gl.UNSIGNED_SHORT, 0);
+            }
+            if (currentBend > 0.008) {
+              glRafId = requestAnimationFrame(renderPaperFrame);
+            }
+          }
+
           function getCoords() {
             var secRect = sectionEl.getBoundingClientRect();
             var mRect = miniSlot.getBoundingClientRect();
@@ -3533,68 +3741,65 @@
             var scaleStart = mRect.width / Math.max(fRect.width, 1);
             mover.style.width = fRect.width + 'px';
             mover.style.height = fRect.height + 'px';
+            resizePaperCanvas(fRect.width, fRect.height);
             return { startX: startX, startY: startY, endX: endX, endY: endY, scaleStart: scaleStart };
           }
 
           var c = getCoords();
-          window.gsap.set(mover, { x: c.startX, y: c.startY, scale: c.scaleStart, force3D: true });
+          var proxy = { p: 0 };
 
-          var tl = window.gsap.timeline({
+          function applyFlight(p) {
+            var easeP = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+            var curX = c.startX + (c.endX - c.startX) * easeP;
+            var curY = c.startY + (c.endY - c.startY) * easeP;
+            var curScale = c.scaleStart + (1 - c.scaleStart) * easeP;
+            var bend = Math.sin(p * Math.PI);
+
+            if (glState && reelVideo && reelVideo.readyState >= 2) {
+              window.gsap.set(mover, { x: curX, y: curY, scale: curScale, force3D: true });
+              currentBend = bend;
+              if (bend > 0.008) {
+                mover.classList.add('is-bending');
+                if (!glRafId) glRafId = requestAnimationFrame(renderPaperFrame);
+              } else {
+                mover.classList.remove('is-bending');
+              }
+            } else {
+              mover.classList.remove('is-bending');
+              window.gsap.set(mover, {
+                x: curX,
+                y: curY,
+                scale: curScale,
+                rotateX: bend * 16,
+                rotateY: -bend * 14,
+                skewX: -bend * 7,
+                skewY: -bend * 2.2,
+                rotation: -bend * 2.5,
+                force3D: true
+              });
+            }
+          }
+
+          applyFlight(0);
+
+          window.gsap.to(proxy, {
+            p: 1,
+            ease: 'none',
             scrollTrigger: {
               trigger: '#apx-lusion-mini-slot',
               endTrigger: '#apx-lusion-full-slot',
-              start: 'top 22%',
+              start: 'top 24%',
               end: 'center 52%',
-              scrub: 0.45,
+              scrub: 0.42,
               invalidateOnRefresh: true,
               onRefresh: function() {
-                var nc = getCoords();
-                c.startX = nc.startX; c.startY = nc.startY;
-                c.endX = nc.endX; c.endY = nc.endY;
-                c.scaleStart = nc.scaleStart;
+                c = getCoords();
+                applyFlight(proxy.p);
               }
-            }
-          });
-
-          tl.fromTo(mover,
-            {
-              x: function() { return getCoords().startX; },
-              y: function() { return getCoords().startY; },
-              scale: function() { return getCoords().scaleStart; },
-              rotateX: 0,
-              rotateY: 0,
-              skewX: 0,
-              skewY: 0,
-              rotation: 0,
-              borderRadius: '22px'
             },
-            {
-              x: function() { var g = getCoords(); return g.startX + (g.endX - g.startX) * 0.45; },
-              y: function() { var g = getCoords(); return g.startY + (g.endY - g.startY) * 0.52; },
-              scale: function() { var g = getCoords(); return g.scaleStart + (1 - g.scaleStart) * 0.55; },
-              rotateX: 16,
-              rotateY: -14,
-              skewX: -7,
-              skewY: -2.2,
-              rotation: -2.5,
-              borderRadius: '44px 16px 44px 16px',
-              ease: 'power1.inOut',
-              duration: 0.5,
-              force3D: true
+            onUpdate: function() {
+              applyFlight(proxy.p);
             }
-          ).to(mover, {
-            x: function() { return getCoords().endX; },
-            y: function() { return getCoords().endY; },
-            scale: 1,
-            rotateX: 0,
-            rotateY: 0,
-            skewX: 0,
-            skewY: 0,
-            rotation: 0,
-            borderRadius: '22px',
-            ease: 'power2.out',
-            duration: 0.5,
-            force3D: true
           });
 
           if (reelTrigger) {
@@ -3603,8 +3808,8 @@
               ease: 'power2.out',
               scrollTrigger: {
                 trigger: '#apx-lusion-full-slot',
-                start: 'top 72%',
-                end: 'center 58%',
+                start: 'top 64%',
+                end: 'center 52%',
                 scrub: 0.35
               }
             });
@@ -3615,8 +3820,8 @@
               ease: 'power2.out',
               scrollTrigger: {
                 trigger: '#apx-lusion-full-slot',
-                start: 'top 75%',
-                end: 'center 55%',
+                start: 'top 72%',
+                end: 'center 54%',
                 scrub: 0.35
               }
             });
@@ -3731,7 +3936,7 @@
           </div>
           <div class="project-showcase-right relative flex items-center justify-center p-0 group overflow-hidden rounded-[1.8rem]" style="border: 1px solid rgba(168,85,247,0.22); background: #07050f;">
             <img
-              src="/images/ismail-ai-automation.jpg"
+              src="/images/ismail-ai-automation.jpg?v=2"
               alt="Ismail AI Automation Command Center Interface"
               loading="lazy"
               class="w-full h-auto rounded-[1.8rem] shadow-2xl object-cover group-hover:scale-[1.02] transition-transform duration-500"
