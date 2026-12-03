@@ -2789,35 +2789,12 @@
     }
   </style>
   <style id="appiex-unseen-hero-style">
-    /* Unseen.co-style interactive left/right & spatial camera parallax */
-    :root {
-      --apx-cam-x: 0;
-      --apx-cam-y: 0;
-    }
+    /* Unseen.co-style 120Hz GPU-composited left/right hero camera parallax */
     .appiex-hero-bg-video {
-      scale: 1.07;
-      translate: calc(var(--apx-cam-x, 0) * -28px) calc(var(--apx-cam-y, 0) * -16px);
-      will-change: translate;
+      scale: 1.06;
     }
     #home {
       perspective: 1200px;
-    }
-    #home .home-hero-ambient {
-      translate: calc(var(--apx-cam-x, 0) * -42px) calc(var(--apx-cam-y, 0) * -24px);
-      will-change: translate;
-    }
-    #home > .fade-up:first-of-type {
-      translate: calc(var(--apx-cam-x, 0) * 16px) calc(var(--apx-cam-y, 0) * 9px);
-    }
-    #home h1 {
-      translate: calc(var(--apx-cam-x, 0) * 32px) calc(var(--apx-cam-y, 0) * 14px);
-      will-change: translate;
-    }
-    #home > p.fade-up {
-      translate: calc(var(--apx-cam-x, 0) * 20px) calc(var(--apx-cam-y, 0) * 10px);
-    }
-    #home #hero-buttons-wrap {
-      translate: calc(var(--apx-cam-x, 0) * 12px) calc(var(--apx-cam-y, 0) * 6px);
     }
     @media (prefers-reduced-motion: reduce) {
       .appiex-hero-bg-video,
@@ -2836,26 +2813,52 @@
       if (typeof window === 'undefined') return;
       var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
       if (rm && rm.matches) return;
-      var root = document.documentElement;
       var targetX = 0, targetY = 0, curX = 0, curY = 0, rafId = null;
       var dragging = false, dragStartX = 0, dragStartY = 0, baseTargetX = 0, baseTargetY = 0;
+      var els = null;
+
+      function getEls() {
+        if (els) return els;
+        var home = document.getElementById('home');
+        if (!home) return null;
+        els = {
+          bg: document.querySelector('.appiex-hero-bg-video'),
+          ambient: home.querySelector('.home-hero-ambient'),
+          eyebrow: home.querySelector('.fade-up'),
+          h1: home.querySelector('h1'),
+          p: home.querySelector(':scope > p.fade-up'),
+          btns: document.getElementById('hero-buttons-wrap')
+        };
+        return els;
+      }
+
+      function apply(x, y) {
+        var c = getEls();
+        if (!c) return;
+        if (c.bg) c.bg.style.translate = (x * -24).toFixed(1) + 'px ' + (y * -14).toFixed(1) + 'px';
+        if (c.ambient) c.ambient.style.translate = (x * -36).toFixed(1) + 'px ' + (y * -20).toFixed(1) + 'px';
+        if (c.eyebrow) c.eyebrow.style.translate = (x * 14).toFixed(1) + 'px ' + (y * 8).toFixed(1) + 'px';
+        if (c.h1) c.h1.style.translate = (x * 28).toFixed(1) + 'px ' + (y * 12).toFixed(1) + 'px';
+        if (c.p) c.p.style.translate = (x * 16).toFixed(1) + 'px ' + (y * 8).toFixed(1) + 'px';
+        if (c.btns) c.btns.style.translate = (x * 10).toFixed(1) + 'px ' + (y * 5).toFixed(1) + 'px';
+      }
 
       function tick() {
-        curX += (targetX - curX) * 0.065;
-        curY += (targetY - curY) * 0.065;
-        root.style.setProperty('--apx-cam-x', curX.toFixed(4));
-        root.style.setProperty('--apx-cam-y', curY.toFixed(4));
-        if (Math.abs(targetX - curX) > 0.0008 || Math.abs(targetY - curY) > 0.0008) {
+        curX += (targetX - curX) * 0.085;
+        curY += (targetY - curY) * 0.085;
+        apply(curX, curY);
+        if (Math.abs(targetX - curX) > 0.001 || Math.abs(targetY - curY) > 0.001) {
           rafId = requestAnimationFrame(tick);
         } else {
           rafId = null;
         }
       }
       function kick() {
-        if (!rafId) rafId = requestAnimationFrame(tick);
+        if (!rafId && window.scrollY < window.innerHeight) rafId = requestAnimationFrame(tick);
       }
 
       window.addEventListener('pointermove', function(e) {
+        if (window.scrollY > window.innerHeight * 0.9) return;
         if (dragging) {
           var dx = (e.clientX - dragStartX) / Math.max(window.innerWidth * 0.35, 1);
           var dy = (e.clientY - dragStartY) / Math.max(window.innerHeight * 0.35, 1);
@@ -3095,7 +3098,7 @@
     </div>
   </div>
 </section>
-<!-- LUSION-STYLE SHOWCASE SECTION (Software built around your business + Play Reel) -->
+<!-- LUSION-STYLE SHOWCASE SECTION (Software built around your business + Single-Reel Scroll Fly & Expand) -->
 <section id="refer" class="apx-lusion-section relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-10 lg:px-16 pt-12 pb-20 md:pt-20 md:pb-28 overflow-hidden">
   <a id="expertise" class="sr-only"></a>
   <a id="numbers-section" class="sr-only"></a>
@@ -3104,28 +3107,28 @@
     .apx-lusion-section {
       position: relative;
       isolation: isolate;
+      contain: layout style;
     }
     .apx-lusion-stage {
       position: relative;
-      padding-top: 1.5rem;
+      padding-top: 2rem;
     }
     .apx-lusion-ribbon-svg {
       position: absolute;
-      inset: -4% -8% auto -8%;
+      inset: -3rem -8% 0 -8%;
       width: 116%;
-      height: 108%;
+      height: calc(100% + 3rem);
       pointer-events: none;
-      z-index: 0;
+      z-index: 1;
       overflow: visible;
     }
     .apx-lusion-ribbon-path {
       fill: none;
-      stroke: #2238ff;
-      stroke-width: 24;
+      stroke: #3454ff;
+      stroke-width: 30;
       stroke-linecap: round;
       stroke-linejoin: round;
-      opacity: 0.92;
-      filter: drop-shadow(0 0 28px rgba(34, 56, 255, 0.42));
+      opacity: 0.95;
     }
     .apx-lusion-heading {
       position: relative;
@@ -3143,36 +3146,19 @@
       position: relative;
       z-index: 2;
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
       gap: clamp(2rem, 5vw, 5rem);
       align-items: center;
     }
-    .apx-lusion-mini-card {
-      position: relative;
-      border-radius: 22px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: #0b1026;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 40px rgba(34, 56, 255, 0.18);
+    .apx-lusion-mini-slot {
       aspect-ratio: 16 / 10;
-    }
-    .apx-lusion-mini-card video {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .apx-lusion-mini-tint {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, rgba(34, 56, 255, 0.22), rgba(8, 12, 32, 0.18));
       pointer-events: none;
-      mix-blend-mode: screen;
     }
     .apx-lusion-copy {
       font-size: clamp(1.05rem, 1.45vw, 1.32rem);
       line-height: 1.6;
-      color: #cbd5e1;
+      color: #e2e8f0;
       letter-spacing: -0.015em;
       margin: 0 0 1.65rem 0;
     }
@@ -3190,20 +3176,19 @@
       text-transform: uppercase;
       text-decoration: none;
       transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
-      box-shadow: 0 10px 28px rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 28px rgba(255, 255, 255, 0.16);
     }
     .apx-lusion-approach-btn:hover {
       transform: translateY(-2px);
-      box-shadow: 0 14px 36px rgba(34, 56, 255, 0.35);
+      box-shadow: 0 14px 36px rgba(52, 84, 255, 0.4);
     }
     .apx-lusion-approach-dot {
       width: 7px;
       height: 7px;
       border-radius: 9999px;
-      background: #2238ff;
+      background: #3454ff;
       display: inline-block;
     }
-    /* ArtCraft-style colorful capability icon tiles */
     .apx-craft-icons {
       display: flex;
       flex-wrap: wrap;
@@ -3218,37 +3203,38 @@
       text-decoration: none;
     }
     .apx-craft-badge {
-      width: 56px;
-      height: 56px;
+      width: 54px;
+      height: 54px;
       border-radius: 15px;
       display: grid;
       place-items: center;
       border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.38);
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.36);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .apx-craft-tile:hover .apx-craft-badge {
       transform: translateY(-4px) scale(1.06);
-      box-shadow: 0 18px 32px rgba(0, 0, 0, 0.52);
     }
     .apx-craft-label {
       font-size: 0.72rem;
       font-weight: 500;
-      color: #94a3b8;
+      color: #cbd5e1;
       letter-spacing: 0.01em;
     }
-    /* Scroll-to-Expand PLAY REEL Showcase */
+    /* Bottom PLAY REEL target stage */
     .apx-lusion-reel-stage {
       position: relative;
       z-index: 2;
-      margin-top: clamp(4.5rem, 8vw, 7.5rem);
+      margin-top: clamp(5rem, 9vw, 8.5rem);
+      perspective: 1200px;
     }
     .apx-reel-ticker {
       overflow: hidden;
       white-space: nowrap;
       user-select: none;
       padding: 0.65rem 0;
-      opacity: 0.85;
+      opacity: 0;
+      will-change: opacity;
     }
     .apx-reel-ticker-track {
       display: inline-flex;
@@ -3264,19 +3250,26 @@
       0% { transform: translate3d(0, 0, 0); }
       100% { transform: translate3d(-50%, 0, 0); }
     }
-    .apx-lusion-reel-box {
-      position: relative;
-      border-radius: 26px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: #050711;
+    .apx-lusion-full-slot {
+      width: 100%;
       aspect-ratio: 16 / 8.6;
-      transform: scale(0.86);
-      transform-origin: center center;
-      will-change: transform;
-      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
     }
-    .apx-lusion-reel-box video {
+    /* Single flying & expanding GPU-composited Reel Video */
+    .apx-lusion-reel-mover {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 4;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #070b1a;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6);
+      transform-origin: top left;
+      will-change: transform;
+    }
+    .apx-lusion-reel-mover video {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -3289,8 +3282,10 @@
       align-items: center;
       justify-content: center;
       gap: clamp(1rem, 3vw, 2.4rem);
-      background: radial-gradient(circle at center, rgba(5, 7, 17, 0.18), rgba(5, 7, 17, 0.52));
+      background: radial-gradient(circle at center, rgba(5, 7, 17, 0.16), rgba(5, 7, 17, 0.48));
       cursor: pointer;
+      opacity: 0;
+      will-change: opacity;
     }
     .apx-lusion-reel-word {
       font-size: clamp(2.1rem, 6.2vw, 5.2rem);
@@ -3304,54 +3299,63 @@
       width: clamp(68px, 8vw, 108px);
       height: clamp(48px, 5.6vw, 72px);
       border-radius: 9999px;
-      background: #2238ff;
+      background: #3454ff;
       color: #ffffff;
       display: grid;
       place-items: center;
       border: none;
-      box-shadow: 0 0 38px rgba(34, 56, 255, 0.65);
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
+      box-shadow: 0 0 36px rgba(52, 84, 255, 0.65);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s ease;
     }
     .apx-lusion-reel-overlay:hover .apx-lusion-play-pill {
       transform: scale(1.08);
-      background: #3348ff;
+      background: #4663ff;
     }
     @media (max-width: 860px) {
       .apx-lusion-grid {
         grid-template-columns: 1fr;
       }
-      .apx-lusion-ribbon-svg {
-        opacity: 0.45;
+      .apx-lusion-mini-slot {
+        display: none;
       }
-      .apx-lusion-reel-box {
-        transform: scale(0.95);
+      .apx-lusion-ribbon-svg {
+        opacity: 0.55;
+      }
+      .apx-lusion-reel-mover {
+        position: relative;
+        width: 100% !important;
+        height: auto !important;
         aspect-ratio: 16 / 10;
+        transform: none !important;
+        margin-top: 2rem;
+      }
+      .apx-lusion-full-slot {
+        display: none;
+      }
+      .apx-lusion-reel-overlay,
+      .apx-reel-ticker {
+        opacity: 1 !important;
       }
     }
     @media (prefers-reduced-motion: reduce) {
       .apx-reel-ticker-track { animation: none !important; }
-      .apx-lusion-reel-box { transform: none !important; }
+      .apx-reel-ticker,
+      .apx-lusion-reel-overlay { opacity: 1 !important; }
     }
   </style>
 
-  <div class="apx-lusion-stage">
-    <svg class="apx-lusion-ribbon-svg" viewBox="0 0 1200 760" preserveAspectRatio="none" aria-hidden="true">
-      <path id="apx-lusion-ribbon-path" class="apx-lusion-ribbon-path" d="M -80,80 C 160,120 260,310 150,490 C 60,640 310,690 480,530 C 630,385 810,330 960,470 C 1070,570 1180,620 1280,580" />
-    </svg>
+  <svg class="apx-lusion-ribbon-svg" viewBox="0 0 1200 1350" preserveAspectRatio="none" aria-hidden="true">
+    <path id="apx-lusion-ribbon-path" class="apx-lusion-ribbon-path" d="M 180,-40 C 260,110 310,270 150,390 C -20,515 70,730 330,610 C 570,500 760,550 920,760 C 1070,960 1160,1160 1110,1380" />
+  </svg>
 
+  <div class="apx-lusion-stage">
     <h2 class="apx-lusion-heading" id="apx-lusion-heading">
       Software built<br>around your business
     </h2>
 
     <div class="apx-lusion-grid">
-      <!-- Left: Agency Reel Preview Card -->
-      <div class="apx-lusion-mini-card">
-        <video autoplay loop muted playsinline preload="metadata" poster="./assets/posters/agency-presentation-poster.webp">
-          <source src="./assets/agency_project_presentation.webm" type="video/webm">
-          <source src="./assets/agency_project_presentation.mp4" type="video/mp4">
-        </video>
-        <div class="apx-lusion-mini-tint"></div>
-      </div>
+      <!-- Left: Mini Reel Start Slot -->
+      <div class="apx-lusion-mini-slot" id="apx-lusion-mini-slot" aria-hidden="true"></div>
 
       <!-- Right: Editorial Copy, Approach Pill & ArtCraft Capability Icons -->
       <div class="apx-lusion-copy-col">
@@ -3363,7 +3367,6 @@
           <span>Our Approach</span>
         </a>
 
-        <!-- ArtCraft-style Colorful Capability Icon Tiles -->
         <div class="apx-craft-icons" aria-label="Core Capabilities">
           <a href="/digital-strategy" class="apx-craft-tile" title="Digital Strategy">
             <span class="apx-craft-badge" style="background: linear-gradient(135deg, #2563eb, #1d4ed8);">
@@ -3400,7 +3403,7 @@
     </div>
   </div>
 
-  <!-- Scroll-to-Expand Full-Width PLAY REEL Showcase -->
+  <!-- Bottom Full-Width PLAY REEL Destination Stage -->
   <div class="apx-lusion-reel-stage" id="apx-lusion-reel-stage">
     <div class="apx-reel-ticker" aria-hidden="true">
       <div class="apx-reel-ticker-track">
@@ -3408,19 +3411,7 @@
       </div>
     </div>
 
-    <div class="apx-lusion-reel-box" id="apx-lusion-reel-box">
-      <video id="apx-lusion-reel-video" autoplay loop muted playsinline preload="metadata" poster="./assets/posters/agency-presentation-poster.webp">
-        <source src="./assets/agency_project_presentation.webm" type="video/webm">
-        <source src="./assets/agency_project_presentation.mp4" type="video/mp4">
-      </video>
-      <div class="apx-lusion-reel-overlay" id="apx-lusion-reel-trigger" role="button" tabindex="0" aria-label="Play Agency Reel">
-        <span class="apx-lusion-reel-word">PLAY</span>
-        <span class="apx-lusion-play-pill">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-        </span>
-        <span class="apx-lusion-reel-word">REEL</span>
-      </div>
-    </div>
+    <div class="apx-lusion-full-slot" id="apx-lusion-full-slot" aria-hidden="true"></div>
 
     <div class="apx-reel-ticker" aria-hidden="true">
       <div class="apx-reel-ticker-track">
@@ -3429,13 +3420,33 @@
     </div>
   </div>
 
+  <!-- Single Reel Video Card that flies from top-left slot down into full-width PLAY REEL -->
+  <div class="apx-lusion-reel-mover" id="apx-lusion-reel-mover">
+    <video id="apx-lusion-reel-video" autoplay loop muted playsinline preload="metadata" poster="./assets/posters/agency-presentation-poster.webp">
+      <source src="./assets/agency_project_presentation.webm" type="video/webm">
+      <source src="./assets/agency_project_presentation.mp4" type="video/mp4">
+    </video>
+    <div class="apx-lusion-reel-overlay" id="apx-lusion-reel-trigger" role="button" tabindex="0" aria-label="Play Agency Reel">
+      <span class="apx-lusion-reel-word">PLAY</span>
+      <span class="apx-lusion-play-pill">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </span>
+      <span class="apx-lusion-reel-word">REEL</span>
+    </div>
+  </div>
+
   <script>
     (function() {
+      var sectionEl = document.getElementById('refer');
       var pathEl = document.getElementById('apx-lusion-ribbon-path');
-      var reelBox = document.getElementById('apx-lusion-reel-box');
+      var miniSlot = document.getElementById('apx-lusion-mini-slot');
+      var fullSlot = document.getElementById('apx-lusion-full-slot');
+      var mover = document.getElementById('apx-lusion-reel-mover');
       var reelTrigger = document.getElementById('apx-lusion-reel-trigger');
       var reelVideo = document.getElementById('apx-lusion-reel-video');
+      var tickers = document.querySelectorAll('#refer .apx-reel-ticker');
       var pathLen = 0;
+      var bound = false;
 
       if (pathEl && pathEl.getTotalLength) {
         pathLen = pathEl.getTotalLength();
@@ -3449,8 +3460,10 @@
           reelVideo.muted = false;
           reelVideo.controls = true;
           reelVideo.play().catch(function(){});
-          if (reelTrigger) reelTrigger.style.opacity = '0';
-          if (reelTrigger) reelTrigger.style.pointerEvents = 'none';
+          if (reelTrigger) {
+            reelTrigger.style.opacity = '0';
+            reelTrigger.style.pointerEvents = 'none';
+          }
         }
       }
       if (reelTrigger) {
@@ -3460,52 +3473,128 @@
         });
       }
 
-      function bindScroll() {
+      function setupLusionTimeline() {
+        if (!sectionEl || !mover || !miniSlot || !fullSlot) return false;
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           if (pathEl) pathEl.style.strokeDashoffset = 0;
-          if (reelBox) reelBox.style.transform = 'scale(1)';
           return true;
         }
-        if (typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined') {
-          window.gsap.registerPlugin(window.ScrollTrigger);
-          if (pathEl && pathLen > 0) {
-            window.gsap.to(pathEl, {
-              strokeDashoffset: 0,
-              ease: 'none',
+        if (typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') return false;
+        if (bound) return true;
+        bound = true;
+
+        window.gsap.registerPlugin(window.ScrollTrigger);
+
+        // 1. Bright blue ribbon draws from above heading all the way down past Play Reel
+        if (pathEl && pathLen > 0) {
+          window.gsap.to(pathEl, {
+            strokeDashoffset: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionEl,
+              start: 'top 85%',
+              end: 'bottom 75%',
+              scrub: 0.45
+            }
+          });
+        }
+
+        // 2. Single Reel Video flies from top-left slot down into full-width PLAY REEL with 3D tilt
+        if (window.innerWidth > 860) {
+          function getCoords() {
+            var secRect = sectionEl.getBoundingClientRect();
+            var mRect = miniSlot.getBoundingClientRect();
+            var fRect = fullSlot.getBoundingClientRect();
+            var startX = mRect.left - secRect.left;
+            var startY = mRect.top - secRect.top;
+            var endX = fRect.left - secRect.left;
+            var endY = fRect.top - secRect.top;
+            var scaleStart = mRect.width / Math.max(fRect.width, 1);
+            mover.style.width = fRect.width + 'px';
+            mover.style.height = fRect.height + 'px';
+            return { startX: startX, startY: startY, endX: endX, endY: endY, scaleStart: scaleStart };
+          }
+
+          var c = getCoords();
+          window.gsap.set(mover, { x: c.startX, y: c.startY, scale: c.scaleStart, force3D: true });
+
+          var tl = window.gsap.timeline({
+            scrollTrigger: {
+              trigger: '#apx-lusion-mini-slot',
+              endTrigger: '#apx-lusion-full-slot',
+              start: 'top 35%',
+              end: 'center 55%',
+              scrub: 0.45,
+              invalidateOnRefresh: true,
+              onRefresh: function() {
+                var nc = getCoords();
+                c.startX = nc.startX; c.startY = nc.startY;
+                c.endX = nc.endX; c.endY = nc.endY;
+                c.scaleStart = nc.scaleStart;
+              }
+            }
+          });
+
+          tl.fromTo(mover,
+            {
+              x: function() { return getCoords().startX; },
+              y: function() { return getCoords().startY; },
+              scale: function() { return getCoords().scaleStart; },
+              skewY: 0,
+              rotation: 0
+            },
+            {
+              x: function() { return getCoords().endX; },
+              y: function() { return getCoords().endY; },
+              scale: 1,
+              skewY: -1.8,
+              rotation: -1.2,
+              ease: 'power1.inOut',
+              duration: 0.55,
+              force3D: true
+            }
+          ).to(mover, {
+            skewY: 0,
+            rotation: 0,
+            ease: 'power2.out',
+            duration: 0.45,
+            force3D: true
+          });
+
+          if (reelTrigger) {
+            window.gsap.to(reelTrigger, {
+              opacity: 1,
+              ease: 'power2.out',
               scrollTrigger: {
-                trigger: '#refer',
-                start: 'top 78%',
-                end: 'center 35%',
-                scrub: 0.7
+                trigger: '#apx-lusion-full-slot',
+                start: 'top 72%',
+                end: 'center 58%',
+                scrub: 0.35
               }
             });
           }
-          if (reelBox) {
-            window.gsap.fromTo(reelBox,
-              { scale: 0.84 },
-              {
-                scale: 1,
-                ease: 'power2.out',
-                scrollTrigger: {
-                  trigger: '#apx-lusion-reel-stage',
-                  start: 'top 85%',
-                  end: 'center 52%',
-                  scrub: 0.65
-                }
+          if (tickers.length) {
+            window.gsap.to(tickers, {
+              opacity: 0.9,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: '#apx-lusion-full-slot',
+                start: 'top 75%',
+                end: 'center 55%',
+                scrub: 0.35
               }
-            );
+            });
           }
-          return true;
         }
-        return false;
+        return true;
       }
 
-      if (!bindScroll()) {
+      if (!setupLusionTimeline()) {
         var tries = 0;
         var iv = setInterval(function() {
           tries++;
-          if (bindScroll() || tries > 50) clearInterval(iv);
-        }, 80);
+          if (setupLusionTimeline() || tries > 60) clearInterval(iv);
+        }, 60);
       }
     })();
   </script>
