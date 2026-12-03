@@ -3095,263 +3095,420 @@
     </div>
   </div>
 </section>
-<!-- BY THE NUMBERS SECTION (PIC 3) -->
-<section id="refer" class="relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-10 lg:px-16 pt-4 pb-16 md:pt-6 md:pb-24">
+<!-- LUSION-STYLE SHOWCASE SECTION (Software built around your business + Play Reel) -->
+<section id="refer" class="apx-lusion-section relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-10 lg:px-16 pt-12 pb-20 md:pt-20 md:pb-28 overflow-hidden">
   <a id="expertise" class="sr-only"></a>
   <a id="numbers-section" class="sr-only"></a>
-  <!-- Header matching Pic 3 (Scroll Fade Up Animation) -->
-  <div class="text-center max-w-3xl mx-auto mb-14 scroll-fade-up" id="numbers-header">
-    <!-- Top Pill with flanking lines -->
-    <div class="inline-flex items-center justify-center gap-3 mb-6">
-      <span class="w-12 h-px bg-gradient-to-r from-transparent to-white/20"></span>
-      <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-white/15 bg-white/5 backdrop-blur-md shadow-inner">
-        <span class="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_#ffffff]"></span>
-        <span class="text-xs sm:text-sm font-medium tracking-wide text-slate-200">By the numbers</span>
-      </div>
-      <span class="w-12 h-px bg-gradient-to-l from-transparent to-white/20"></span>
-    </div>
-    
-    <!-- Main Heading -->
-    <h2 class="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-white leading-tight">
-      Software built around<br>your business
+
+  <style id="apx-lusion-style">
+    .apx-lusion-section {
+      position: relative;
+      isolation: isolate;
+    }
+    .apx-lusion-stage {
+      position: relative;
+      padding-top: 1.5rem;
+    }
+    .apx-lusion-ribbon-svg {
+      position: absolute;
+      inset: -4% -8% auto -8%;
+      width: 116%;
+      height: 108%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: visible;
+    }
+    .apx-lusion-ribbon-path {
+      fill: none;
+      stroke: #2238ff;
+      stroke-width: 24;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.92;
+      filter: drop-shadow(0 0 28px rgba(34, 56, 255, 0.42));
+    }
+    .apx-lusion-heading {
+      position: relative;
+      z-index: 2;
+      font-family: 'Suisse Intl', 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: clamp(2.5rem, 6.2vw, 5.6rem);
+      font-weight: 500;
+      line-height: 1.03;
+      letter-spacing: -0.04em;
+      color: #f8fafc;
+      margin: 0 0 clamp(2.5rem, 5vw, 4.5rem) 0;
+      max-width: 18ch;
+    }
+    .apx-lusion-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: clamp(2rem, 5vw, 5rem);
+      align-items: center;
+    }
+    .apx-lusion-mini-card {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #0b1026;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 40px rgba(34, 56, 255, 0.18);
+      aspect-ratio: 16 / 10;
+    }
+    .apx-lusion-mini-card video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .apx-lusion-mini-tint {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(34, 56, 255, 0.22), rgba(8, 12, 32, 0.18));
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+    .apx-lusion-copy {
+      font-size: clamp(1.05rem, 1.45vw, 1.32rem);
+      line-height: 1.6;
+      color: #cbd5e1;
+      letter-spacing: -0.015em;
+      margin: 0 0 1.65rem 0;
+    }
+    .apx-lusion-approach-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.82rem 1.45rem;
+      border-radius: 9999px;
+      background: #ffffff;
+      color: #090b10;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+      box-shadow: 0 10px 28px rgba(255, 255, 255, 0.14);
+    }
+    .apx-lusion-approach-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(34, 56, 255, 0.35);
+    }
+    .apx-lusion-approach-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #2238ff;
+      display: inline-block;
+    }
+    /* ArtCraft-style colorful capability icon tiles */
+    .apx-craft-icons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      margin-top: 2rem;
+    }
+    .apx-craft-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      text-decoration: none;
+    }
+    .apx-craft-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.38);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+    }
+    .apx-craft-tile:hover .apx-craft-badge {
+      transform: translateY(-4px) scale(1.06);
+      box-shadow: 0 18px 32px rgba(0, 0, 0, 0.52);
+    }
+    .apx-craft-label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: #94a3b8;
+      letter-spacing: 0.01em;
+    }
+    /* Scroll-to-Expand PLAY REEL Showcase */
+    .apx-lusion-reel-stage {
+      position: relative;
+      z-index: 2;
+      margin-top: clamp(4.5rem, 8vw, 7.5rem);
+    }
+    .apx-reel-ticker {
+      overflow: hidden;
+      white-space: nowrap;
+      user-select: none;
+      padding: 0.65rem 0;
+      opacity: 0.85;
+    }
+    .apx-reel-ticker-track {
+      display: inline-flex;
+      gap: 3rem;
+      animation: apxReelMarquee 18s linear infinite;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #e2e8f0;
+    }
+    @keyframes apxReelMarquee {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    .apx-lusion-reel-box {
+      position: relative;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #050711;
+      aspect-ratio: 16 / 8.6;
+      transform: scale(0.86);
+      transform-origin: center center;
+      will-change: transform;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
+    }
+    .apx-lusion-reel-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .apx-lusion-reel-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(1rem, 3vw, 2.4rem);
+      background: radial-gradient(circle at center, rgba(5, 7, 17, 0.18), rgba(5, 7, 17, 0.52));
+      cursor: pointer;
+    }
+    .apx-lusion-reel-word {
+      font-size: clamp(2.1rem, 6.2vw, 5.2rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      text-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+    .apx-lusion-play-pill {
+      width: clamp(68px, 8vw, 108px);
+      height: clamp(48px, 5.6vw, 72px);
+      border-radius: 9999px;
+      background: #2238ff;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      border: none;
+      box-shadow: 0 0 38px rgba(34, 56, 255, 0.65);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
+    }
+    .apx-lusion-reel-overlay:hover .apx-lusion-play-pill {
+      transform: scale(1.08);
+      background: #3348ff;
+    }
+    @media (max-width: 860px) {
+      .apx-lusion-grid {
+        grid-template-columns: 1fr;
+      }
+      .apx-lusion-ribbon-svg {
+        opacity: 0.45;
+      }
+      .apx-lusion-reel-box {
+        transform: scale(0.95);
+        aspect-ratio: 16 / 10;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .apx-reel-ticker-track { animation: none !important; }
+      .apx-lusion-reel-box { transform: none !important; }
+    }
+  </style>
+
+  <div class="apx-lusion-stage">
+    <svg class="apx-lusion-ribbon-svg" viewBox="0 0 1200 760" preserveAspectRatio="none" aria-hidden="true">
+      <path id="apx-lusion-ribbon-path" class="apx-lusion-ribbon-path" d="M -80,80 C 160,120 260,310 150,490 C 60,640 310,690 480,530 C 630,385 810,330 960,470 C 1070,570 1180,620 1280,580" />
+    </svg>
+
+    <h2 class="apx-lusion-heading" id="apx-lusion-heading">
+      Software built<br>around your business
     </h2>
-    
-    <!-- Description -->
-    <p class="mt-4 text-xs sm:text-sm md:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed mb-8 md:mb-12" style="margin-bottom: 3.5rem !important;">
-      From strategy and product design to engineering and automation, Appiex delivers<br>the right technical team for each stage of growth.
-    </p>
+
+    <div class="apx-lusion-grid">
+      <!-- Left: Agency Reel Preview Card -->
+      <div class="apx-lusion-mini-card">
+        <video autoplay loop muted playsinline preload="metadata" poster="./assets/posters/agency-presentation-poster.webp">
+          <source src="./assets/agency_project_presentation.webm" type="video/webm">
+          <source src="./assets/agency_project_presentation.mp4" type="video/mp4">
+        </video>
+        <div class="apx-lusion-mini-tint"></div>
+      </div>
+
+      <!-- Right: Editorial Copy, Approach Pill & ArtCraft Capability Icons -->
+      <div class="apx-lusion-copy-col">
+        <p class="apx-lusion-copy">
+          From strategy and product design to engineering and automation, Appiex delivers the right technical team for each stage of growth.
+        </p>
+        <a href="/services" class="apx-lusion-approach-btn">
+          <span class="apx-lusion-approach-dot"></span>
+          <span>Our Approach</span>
+        </a>
+
+        <!-- ArtCraft-style Colorful Capability Icon Tiles -->
+        <div class="apx-craft-icons" aria-label="Core Capabilities">
+          <a href="/digital-strategy" class="apx-craft-tile" title="Digital Strategy">
+            <span class="apx-craft-badge" style="background: linear-gradient(135deg, #2563eb, #1d4ed8);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            </span>
+            <span class="apx-craft-label">Strategy</span>
+          </a>
+          <a href="/web-development" class="apx-craft-tile" title="Web &amp; Software">
+            <span class="apx-craft-badge" style="background: linear-gradient(135deg, #ea580c, #dc2626);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </span>
+            <span class="apx-craft-label">Web Apps</span>
+          </a>
+          <a href="/ui-ux-3d-design" class="apx-craft-tile" title="UI/UX &amp; 3D">
+            <span class="apx-craft-badge" style="background: linear-gradient(135deg, #7c3aed, #6d28d9);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            </span>
+            <span class="apx-craft-label">3D &amp; UI</span>
+          </a>
+          <a href="/ai-automation" class="apx-craft-tile" title="AI Automation">
+            <span class="apx-craft-badge" style="background: linear-gradient(135deg, #16a34a, #059669);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>
+            </span>
+            <span class="apx-craft-label">AI Agents</span>
+          </a>
+          <a href="/seo-marketing" class="apx-craft-tile" title="SEO &amp; Growth">
+            <span class="apx-craft-badge" style="background: linear-gradient(135deg, #eab308, #d97706);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </span>
+            <span class="apx-craft-label">SEO</span>
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- Bento 3-Column Grid matching Pic 3 (with 7px side gap container) -->
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-7 items-stretch w-full" style="margin-top: 3.5rem !important;">
-
-    <!-- Column 1: Left Tall Card (Slides in from Left) -->
-    <article class="numbers-bento-card numbers-tall-card scroll-slide-left flex flex-col justify-between p-6 sm:p-7 relative overflow-hidden group rounded-[1.75rem] border border-white/10" style="background: #000000 !important; height: 488px !important; min-height: 488px !important;">
-      
-      <!-- Panther Image in Background: Full Card Cover (ager moto full screen) -->
-      <div class="absolute inset-0 pointer-events-none overflow-hidden z-0">
-        <img src="./images/panther_cover.webp" alt="APPIEX Panther" loading="lazy" decoding="async" class="w-full h-full object-cover object-top opacity-85 filter brightness-105 contrast-115 transition-transform duration-700 group-hover:scale-105">
-        <!-- Multi-layer gradient overlays for text readability while showing fierce glowing panther -->
-        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent"></div>
-        <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80"></div>
-        <!-- Ambient red neon glow -->
-        <div class="absolute top-1/3 right-1/4 w-48 h-48 rounded-full bg-red-600/30 blur-2xl"></div>
+  <!-- Scroll-to-Expand Full-Width PLAY REEL Showcase -->
+  <div class="apx-lusion-reel-stage" id="apx-lusion-reel-stage">
+    <div class="apx-reel-ticker" aria-hidden="true">
+      <div class="apx-reel-ticker-track">
+        <span>&#9654;&#9654;&#9654; PLAY REEL</span><span>&#9654;&#9654;&#9654; PLAY REEL</span><span>&#9654;&#9654;&#9654; PLAY REEL</span><span>&#9654;&#9654;&#9654; PLAY REEL</span><span>&#9654;&#9654;&#9654; PLAY REEL</span><span>&#9654;&#9654;&#9654; PLAY REEL</span><span>&#9654;&#9654;&#9654; PLAY REEL</span><span>&#9654;&#9654;&#9654; PLAY REEL</span>
       </div>
-
-      <!-- Top Tag Badge (Relative z-10 over panther) -->
-      <div class="relative z-10 flex items-center justify-between">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/85 border border-red-500/35 text-[10px] font-mono font-bold tracking-widest text-[#FF2A4D] uppercase backdrop-blur-md shadow-sm">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#FF2A4D] animate-pulse"></span>
-          <span>APPIEX PREDATOR ENGINE</span>
-        </div>
-        <span class="text-[10px] font-mono text-white/50 tracking-wider">ENGINEERING PRACTICES</span>
-      </div>
-
-      <!-- Middle 4-Stats Grid from Pic 3 (Semi-transparent dark glass over panther background) -->
-      <div class="relative z-10 my-auto">
-        <div class="grid grid-cols-2 gap-2.5 p-3 rounded-2xl bg-black/65 border border-white/10 backdrop-blur-md shadow-lg">
-          <div class="p-2 rounded-xl bg-white/[0.03] border border-white/5 text-center">
-            <span class="font-['Anton',sans-serif] text-xl sm:text-2xl text-[#DC2626] block leading-none">FAST</span>
-            <span class="font-mono text-[8px] text-white/70 uppercase tracking-wider block mt-1.5">PERFORMANCE BUDGETS</span>
-          </div>
-          <div class="p-2 rounded-xl bg-white/[0.03] border border-white/5 text-center">
-            <span class="font-['Anton',sans-serif] text-xl sm:text-2xl text-white block leading-none">SECURE</span>
-            <span class="font-mono text-[8px] text-white/70 uppercase tracking-wider block mt-1.5">ACCESS CONTROL</span>
-          </div>
-          <div class="p-2 rounded-xl bg-white/[0.03] border border-white/5 text-center">
-            <span class="font-['Anton',sans-serif] text-xl sm:text-2xl text-white block leading-none">CLEAN</span>
-            <span class="font-mono text-[8px] text-white/70 uppercase tracking-wider block mt-1.5">REVIEWABLE CODE</span>
-          </div>
-          <div class="p-2 rounded-xl bg-white/[0.03] border border-white/5 text-center">
-            <span class="font-['Anton',sans-serif] text-xl sm:text-2xl text-[#DC2626] block leading-none">SCALABLE</span>
-            <span class="font-mono text-[8px] text-white/70 uppercase tracking-wider block mt-1.5">GROWTH-READY SYSTEMS</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bottom Text Over Panther Background (Relative z-10) -->
-      <div class="relative z-10 pt-3 border-t border-white/10 space-y-0.5">
-        <h3 class="text-base sm:text-lg font-bold text-white tracking-tight">High-Performance Architecture</h3>
-        <p class="text-xs text-slate-300 leading-snug">Autonomous scalability and ultra-low latency infrastructure</p>
-      </div>
-
-      <!-- Pic 4 Partial Path Animated Beam (Lower-Left down to Bottom-Left corner and along Bottom border) -->
-      <svg class="pointer-events-none absolute inset-0 w-full h-full" style="z-index: 25; border-radius: 1.75rem;" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="pantherBeamGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#FF2A4D" stop-opacity="0" />
-            <stop offset="35%" stop-color="#FF2A4D" stop-opacity="1" />
-            <stop offset="70%" stop-color="#ffffff" stop-opacity="1" />
-            <stop offset="100%" stop-color="#FF2A4D" stop-opacity="0" />
-          </linearGradient>
-        </defs>
-        <path d="M 0,50 L 0,94 Q 0,100 6,100 L 98,100" 
-              fill="none" 
-              stroke="url(#pantherBeamGradient)" 
-              stroke-width="3" 
-              stroke-linecap="round"
-              vector-effect="non-scaling-stroke"
-              class="anim-panther-segment" />
-      </svg>
-    </article>
-
-    <!-- Column 2: Center Stack (Clean Video + Pic 2 Referral Design) -->
-    <div class="numbers-center-col">
-
-      <!-- Center Top Card: Clean Video Player (Plays only when scrolled into view) -->
-      <article class="numbers-bento-card numbers-center-top scroll-stagger-up scroll-delay-1 relative overflow-hidden group" id="bento-video-card" style="background: #000000 !important;">
-        <!-- Pic 4 Counter-Clockwise (Right-to-Left) Luminous White Border Beam -->
-        <div class="video-border-beam" aria-hidden="true"></div>
-
-        <!-- Clean video playing without text or upload sign -->
-        <video id="bento-player" class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none brightness-100 transition-transform duration-700 group-hover:scale-105" loop muted playsinline webkit-playsinline preload="none" poster="./assets/posters/bento-poster.webp">
-              <source src="./assets/bento-showcase.webm" type="video/webm">
-              <source src="./assets/bento-showcase.mp4" type="video/mp4">
-            </video>
-      </article>
-
-      <!-- Center Bottom Card: Refer Box (Navigates to refer.html when clicked) -->
-      <article class="numbers-bento-card numbers-center-bottom scroll-stagger-up scroll-delay-2 relative overflow-hidden group cursor-pointer transition-all duration-300" onclick="window.location.href='/refer'" title="Click to view Referral Program" style="background: radial-gradient(120% 120% at 85% 15%, rgba(255, 122, 0, 0.55) 0%, rgba(234, 88, 12, 0.25) 40%, transparent 70%), radial-gradient(100% 100% at 15% 85%, rgba(255, 230, 0, 0.5) 0%, rgba(234, 179, 8, 0.22) 45%, transparent 75%), #060812 !important; border: 1.5px solid rgba(255, 122, 0, 0.6) !important; box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.85), 0 0 35px rgba(255, 122, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.25) !important;">
-        <!-- Pic 4 Clockwise (Left-to-Right) Red-Green Combo Border Beam -->
-        <div class="refer-border-beam" aria-hidden="true"></div>
-        <!-- Vibrant ambient glow orbs -->
-        <div class="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-orange-500/40 blur-2xl pointer-events-none"></div>
-        <div class="absolute -bottom-12 -left-12 w-48 h-48 rounded-full bg-yellow-400/40 blur-2xl pointer-events-none"></div>
-        <!-- Cyber subtle grid pattern -->
-        <div class="absolute inset-0 pointer-events-none opacity-25" style="background-image: radial-gradient(rgba(255, 138, 0, 0.45) 1px, transparent 1px); background-size: 16px 16px;"></div>
-
-        <div class="relative z-10 w-full h-full flex items-center justify-between" style="display: flex; align-items: center; justify-content: space-between; width: 100%; height: 100%;">
-          <!-- Left Column: BUILT FOR GROWTH font (Montserrat, uppercase, 2px tracking, REFER bold, 15% red) -->
-          <div class="h-full flex flex-col justify-center text-left pl-5 sm:pl-7 pr-2 py-4 z-10" style="width: 52%; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center;">
-            <h3 class="leading-[1.28] m-0 p-0" style="font-family: 'Montserrat', sans-serif !important; letter-spacing: 2px !important; text-transform: uppercase !important;">
-              <span style="font-size: clamp(0.95rem, 1.35vw, 1.25rem); display: block; line-height: 1.25;">
-                <span style="font-weight: 700; color: #FFFFFF;">REFER</span>
-                <span style="font-weight: 400; color: #e2e8f0;"> A CLIENT.</span>
-              </span>
-              <span style="font-size: clamp(0.9rem, 1.25vw, 1.15rem); font-weight: 400; color: #cbd5e1; display: block; margin-top: 4px; line-height: 1.25;">
-                EARN UP TO <span style="color: #FFE600; font-weight: 700; text-shadow: 0 0 18px rgba(255,230,0,0.9); font-size: inherit;">15%</span>
-              </span>
-              <span style="font-size: clamp(0.9rem, 1.25vw, 1.15rem); font-weight: 400; color: #cbd5e1; display: block; margin-top: 2px; line-height: 1.25;">
-                COMMISSION.
-              </span>
-            </h3>
-          </div>
-
-          <!-- Right Column: Swaying 3D Refer Badge & Swaying 3D Cash Stack -->
-          <div class="h-full relative pointer-events-none select-none" style="width: 48%; height: 100%; position: relative; flex-grow: 1;">
-            <!-- 1. Real 3D Refer Badge (Upper marked box area: Borderless + Swaying Animation) -->
-            <div class="absolute z-10 animate-sway-badge transition-transform duration-500 group-hover:scale-108" style="position: absolute; top: 8px; right: 80px; z-index: 10;">
-              <img src="./images/refer_real_3d.webp" alt="Refer Partner Network" loading="lazy" decoding="async" class="object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.85)]" style="width: 105px; height: 105px; object-fit: contain; border: none !important; background: transparent !important; display: block;">
-            </div>
-
-            <!-- 2. Real 3D Cash Money Stack (Lower Right Marked Box: Borderless + Swaying Animation) -->
-            <div class="absolute z-20 animate-sway-cash transition-transform duration-500 group-hover:scale-108" style="position: absolute; bottom: 6px; right: 14px; z-index: 20;">
-              <img src="./images/cash_real_3d.webp" alt="Client referral program" loading="lazy" decoding="async" class="object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.9)]" style="width: 130px; height: 130px; object-fit: contain; border: none !important; background: transparent !important; display: block;">
-            </div>
-          </div>
-        </div>
-      </article>
-
     </div>
 
-    <!-- Column 3: Right Tall Card (Slides in from Right) -->
-    <article class="numbers-bento-card numbers-tall-card scroll-slide-right flex flex-col justify-between p-6 sm:p-8 rounded-[1.75rem] border border-white/10" style="background: #000000 !important; height: 488px !important; min-height: 488px !important;">
-      <!-- Top Stat Text -->
-      <div class="space-y-1.5">
-        <p class="text-3xl sm:text-4xl font-bold tracking-tight" style="background: linear-gradient(135deg, #fda4ff, #a4c9ff); -webkit-background-clip: text; color: transparent;">
-          SELECTED WORK
-        </p>
-        <h3 class="text-base sm:text-lg font-medium text-white" style="font-family: 'Google Sans', sans-serif;">Built for real business needs</h3>
-        <p class="text-xs sm:text-sm text-slate-400" style="font-family: 'Google Sans', sans-serif;">Explore selected ecommerce, software and automation projects.</p>
+    <div class="apx-lusion-reel-box" id="apx-lusion-reel-box">
+      <video id="apx-lusion-reel-video" autoplay loop muted playsinline preload="metadata" poster="./assets/posters/agency-presentation-poster.webp">
+        <source src="./assets/agency_project_presentation.webm" type="video/webm">
+        <source src="./assets/agency_project_presentation.mp4" type="video/mp4">
+      </video>
+      <div class="apx-lusion-reel-overlay" id="apx-lusion-reel-trigger" role="button" tabindex="0" aria-label="Play Agency Reel">
+        <span class="apx-lusion-reel-word">PLAY</span>
+        <span class="apx-lusion-play-pill">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </span>
+        <span class="apx-lusion-reel-word">REEL</span>
       </div>
+    </div>
 
-      <!-- Radar Rings + Corporate Partner Badges (Dune, WatchShop BD, Mamun WiFi, Daffodil BLC) -->
-      <div class="relative w-full flex-1 flex flex-col justify-end gap-2.5 pt-6">
-        <!-- Concentric Radar Rings in Background -->
-        <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20 overflow-hidden">
-          <div class="w-52 h-52 rounded-full border border-purple-400"></div>
-          <div class="absolute w-38 h-38 rounded-full border border-purple-400"></div>
-          <div class="absolute w-24 h-24 rounded-full border border-purple-400"></div>
-        </div>
-
-        <!-- Partner Row 1: Dune (Active Highlight) -->
-        <div class="relative z-10 flex items-center justify-between p-2.5 pr-4 rounded-full border shadow-lg transition-all duration-300 hover:scale-[1.02]" style="background: linear-gradient(90deg, #3d1c08 0%, #17152b 100%); border-color: rgba(245, 158, 11, 0.6); box-shadow: 0 8px 24px rgba(245, 158, 11, 0.25);">
-          <div class="flex items-center gap-3">
-            <img src="./images/dune_badge.svg" alt="Dune" class="w-8 h-8 rounded-full object-cover border border-amber-500/60 shadow-sm" loading="lazy" decoding="async">
-            <div>
-              <span class="text-xs font-semibold text-white tracking-wide block leading-tight" style="font-family: 'Google Sans', sans-serif;">Dune</span>
-              <span class="text-[10px] text-amber-300/80 uppercase tracking-wider block font-mono">Luxury E-Commerce</span>
-            </div>
-          </div>
-          <div class="w-5 h-5 rounded-full bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-200 text-xs font-bold">
-            ✓
-          </div>
-        </div>
-
-        <!-- Partner Row 2: WatchShop BD with logo -->
-        <div class="relative z-10 flex items-center justify-between p-2.5 pr-4 rounded-full border border-white/10 backdrop-blur-sm transition-all duration-300 hover:scale-[1.02]" style="background: rgba(19, 20, 31, 0.85);">
-          <div class="flex items-center gap-3">
-            <img src="./images/watchshopbd_badge.svg" alt="WatchShop BD" class="w-8 h-8 rounded-full object-cover border border-sky-400/40 shadow-sm" loading="lazy" decoding="async">
-            <div>
-              <span class="text-xs font-medium text-slate-200 block leading-tight" style="font-family: 'Google Sans', sans-serif;">WatchShop BD</span>
-              <span class="text-[10px] text-slate-400 uppercase tracking-wider block font-mono">Horology Retail Platform</span>
-            </div>
-          </div>
-          <div class="w-5 h-5 rounded-full bg-sky-500/10 border border-sky-400/40 flex items-center justify-center text-sky-300 text-xs font-bold">
-            ✓
-          </div>
-        </div>
-
-        <!-- Partner Row 3: Mamun WiFi with logo -->
-        <div class="relative z-10 flex items-center justify-between p-2.5 pr-4 rounded-full border border-white/8 backdrop-blur-sm transition-all duration-300 hover:scale-[1.02]" style="background: rgba(19, 20, 31, 0.75);">
-          <div class="flex items-center gap-3">
-            <img src="./images/mamunwifi_badge.svg" alt="Mamun WiFi" class="w-8 h-8 rounded-full object-cover border border-purple-400/40 shadow-sm" loading="lazy" decoding="async">
-            <div>
-              <span class="text-xs font-medium text-slate-200 block leading-tight" style="font-family: 'Google Sans', sans-serif;">Mamun WiFi</span>
-              <span class="text-[10px] text-slate-400 uppercase tracking-wider block font-mono">Enterprise ISP Network</span>
-            </div>
-          </div>
-          <div class="w-5 h-5 rounded-full bg-purple-500/10 border border-purple-400/40 flex items-center justify-center text-purple-300 text-xs font-bold">
-            ✓
-          </div>
-        </div>
-
-        <!-- Partner Row 4: Daffodil BLC with logo -->
-        <div class="relative z-10 flex items-center justify-between p-2.5 pr-4 rounded-full border border-white/5 backdrop-blur-sm transition-all duration-300 hover:scale-[1.02]" style="background: rgba(19, 20, 31, 0.65);">
-          <div class="flex items-center gap-3">
-            <img src="./images/daffodil_blc_badge.svg" alt="Daffodil BLC" class="w-8 h-8 rounded-full object-cover border border-emerald-400/40 shadow-sm" loading="lazy" decoding="async">
-            <div>
-              <span class="text-xs font-medium text-slate-300 block leading-tight" style="font-family: 'Google Sans', sans-serif;">Daffodil BLC</span>
-              <span class="text-[10px] text-slate-400 uppercase tracking-wider block font-mono">Smart EdTech & LMS</span>
-            </div>
-          </div>
-          <div class="w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-400/40 flex items-center justify-center text-emerald-300 text-xs font-bold">
-            ✓
-          </div>
-        </div>
+    <div class="apx-reel-ticker" aria-hidden="true">
+      <div class="apx-reel-ticker-track">
+        <span>&#9654;&#9654;&#9654; PLAY REEL</span><span>&#9654;&#9654;&#9654; PLAY REEL</span><span>&#9654;&#9654;&#9654; PLAY REEL</span><span>&#9654;&#9654;&#9654; PLAY REEL</span><span>&#9654;&#9654;&#9654; PLAY REEL</span><span>&#9654;&#9654;&#9654; PLAY REEL</span><span>&#9654;&#9654;&#9654; PLAY REEL</span><span>&#9654;&#9654;&#9654; PLAY REEL</span>
       </div>
-
-      <!-- Pic 4 Partial Path Animated Beam (Left edge up to Top-Left corner and along Top border) -->
-      <svg class="pointer-events-none absolute inset-0 w-full h-full" style="z-index: 25; border-radius: 1.75rem;" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="partnerBeamGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#FF2A4D" stop-opacity="0" />
-            <stop offset="35%" stop-color="#FF2A4D" stop-opacity="1" />
-            <stop offset="70%" stop-color="#ffffff" stop-opacity="1" />
-            <stop offset="100%" stop-color="#FF2A4D" stop-opacity="0" />
-          </linearGradient>
-        </defs>
-        <path d="M 0,45 L 0,6 Q 0,0 6,0 L 98,0" 
-              fill="none" 
-              stroke="url(#partnerBeamGradient)" 
-              stroke-width="3" 
-              stroke-linecap="round"
-              vector-effect="non-scaling-stroke"
-              class="anim-partner-segment" />
-      </svg>
-    </article>
-
+    </div>
   </div>
+
+  <script>
+    (function() {
+      var pathEl = document.getElementById('apx-lusion-ribbon-path');
+      var reelBox = document.getElementById('apx-lusion-reel-box');
+      var reelTrigger = document.getElementById('apx-lusion-reel-trigger');
+      var reelVideo = document.getElementById('apx-lusion-reel-video');
+      var pathLen = 0;
+
+      if (pathEl && pathEl.getTotalLength) {
+        pathLen = pathEl.getTotalLength();
+        pathEl.style.strokeDasharray = pathLen + ' ' + pathLen;
+        pathEl.style.strokeDashoffset = pathLen;
+      }
+
+      function toggleReelAudio() {
+        if (!reelVideo) return;
+        if (reelVideo.muted) {
+          reelVideo.muted = false;
+          reelVideo.controls = true;
+          reelVideo.play().catch(function(){});
+          if (reelTrigger) reelTrigger.style.opacity = '0';
+          if (reelTrigger) reelTrigger.style.pointerEvents = 'none';
+        }
+      }
+      if (reelTrigger) {
+        reelTrigger.addEventListener('click', toggleReelAudio);
+        reelTrigger.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleReelAudio(); }
+        });
+      }
+
+      function bindScroll() {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          if (pathEl) pathEl.style.strokeDashoffset = 0;
+          if (reelBox) reelBox.style.transform = 'scale(1)';
+          return true;
+        }
+        if (typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined') {
+          window.gsap.registerPlugin(window.ScrollTrigger);
+          if (pathEl && pathLen > 0) {
+            window.gsap.to(pathEl, {
+              strokeDashoffset: 0,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: '#refer',
+                start: 'top 78%',
+                end: 'center 35%',
+                scrub: 0.7
+              }
+            });
+          }
+          if (reelBox) {
+            window.gsap.fromTo(reelBox,
+              { scale: 0.84 },
+              {
+                scale: 1,
+                ease: 'power2.out',
+                scrollTrigger: {
+                  trigger: '#apx-lusion-reel-stage',
+                  start: 'top 85%',
+                  end: 'center 52%',
+                  scrub: 0.65
+                }
+              }
+            );
+          }
+          return true;
+        }
+        return false;
+      }
+
+      if (!bindScroll()) {
+        var tries = 0;
+        var iv = setInterval(function() {
+          tries++;
+          if (bindScroll() || tries > 50) clearInterval(iv);
+        }, 80);
+      }
+    })();
+  </script>
 </section>
 
 
