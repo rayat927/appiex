@@ -1640,15 +1640,31 @@
         );
       }
 
-      // 3. Fast 0.1s fade-out to dark right after the zoom finishes
+      // 3. Fast 0.1s fade-out to dark right after the zoom finishes (pointer-events:none so touch never locks)
       let veil = document.getElementById('appiex-zoom-veil');
       if (!veil) {
         veil = document.createElement('div');
         veil.id = 'appiex-zoom-veil';
         document.body.appendChild(veil);
       }
-      veil.style.cssText = 'position:fixed;inset:0;z-index:99999996;pointer-events:auto;background:#08080c;opacity:0;will-change:opacity;display:block;';
+      veil.style.cssText = 'position:fixed;inset:0;z-index:99999996;pointer-events:none;background:#08080c;opacity:0;will-change:opacity;display:block;';
       veil.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 250, duration: 110, easing: 'ease-in', fill: 'forwards' });
+
+      // Failsafe: if navigation is cancelled or blocked on mobile, restore touch & visuals
+      setTimeout(() => {
+        isZoomingOut = false;
+        if (veil) veil.style.display = 'none';
+        const p = document.getElementById('appiex-zoom-portal');
+        if (p) p.style.display = 'none';
+        const c = document.getElementById('appiex-zoom-card');
+        if (c) c.remove();
+        if (rootEl) {
+          rootEl.getAnimations && rootEl.getAnimations().forEach(a => a.cancel());
+          rootEl.style.opacity = '';
+          rootEl.style.transform = '';
+          rootEl.style.transformOrigin = '';
+        }
+      }, 1200);
 
       setTimeout(() => {
         window.location.href = cleanTargetHref;

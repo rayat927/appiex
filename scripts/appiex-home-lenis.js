@@ -88,7 +88,8 @@
 
   function mount() {
     if (reduceMotion.matches) return null;
-    if (!instance && typeof window.Lenis === 'function') {
+    const isTouchDevice = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (!isTouchDevice && !instance && typeof window.Lenis === 'function') {
       document.documentElement.classList.add('lenis', 'lenis-smooth');
 
       const hasGsap = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';

@@ -2891,6 +2891,7 @@
       }, { passive: true });
 
       window.addEventListener('pointerdown', function(e) {
+        if (e.pointerType === 'touch') return;
         if (e.target && e.target.closest && e.target.closest('a,button,input,textarea,select,summary')) return;
         if (window.scrollY > window.innerHeight * 0.85) return;
         dragging = true;
@@ -3367,8 +3368,13 @@
       .apx-lusion-ribbon-svg {
         opacity: 0.55;
       }
+      .apx-lusion-paper-canvas {
+        display: none !important;
+      }
       .apx-lusion-reel-mover {
-        position: relative;
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
         width: 100% !important;
         height: auto !important;
         aspect-ratio: 16 / 10;
@@ -3381,6 +3387,9 @@
       .apx-lusion-reel-overlay,
       .apx-reel-ticker {
         opacity: 1 !important;
+      }
+      .apx-lusion-reel-overlay {
+        touch-action: manipulation;
       }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -3522,349 +3531,351 @@
 
       function setupLusionTimeline() {
         if (!sectionEl || !mover || !miniSlot || !fullSlot) return false;
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          if (pathEl) pathEl.style.strokeDashoffset = 0;
-          return true;
-        }
-        if (typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') return false;
         if (bound) return true;
         bound = true;
 
-        window.gsap.registerPlugin(window.ScrollTrigger);
-
-        // 1. Bright blue ribbon draws from above heading all the way down past Play Reel
-        if (pathEl && pathLen > 0) {
-          window.gsap.to(pathEl, {
-            strokeDashoffset: 0,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: sectionEl,
-              start: 'top 85%',
-              end: 'bottom 75%',
-              scrub: 0.45
-            }
-          });
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+          if (pathEl) pathEl.style.strokeDashoffset = 0;
         }
 
-        // 2. Single Reel Video flies from top-left slot down into full-width PLAY REEL with Lusion wave-bend WebGL mesh
-        if (window.innerWidth > 860) {
-          var paperCanvas = document.getElementById('apx-lusion-paper-canvas');
-          var gl = null;
-          var glState = null;
-          var currentBend = 0;
-          var currentPhase = 0;
-          var currentVel = 0;
-          var targetVel = 0;
-          var lastP = 0;
-          var glRafId = null;
-          var posterImg = new Image();
-          posterImg.src = './assets/posters/agency-presentation-poster.webp';
+        // Instant zero-dependency 120Hz scroll engine (works immediately without waiting for GSAP CDN)
+        var paperCanvas = document.getElementById('apx-lusion-paper-canvas');
+        var gl = null;
+        var glState = null;
+        var currentBend = 0;
+        var currentPhase = 0;
+        var currentVel = 0;
+        var targetVel = 0;
+        var lastP = 0;
+        var glRafId = null;
+        var posterImg = new Image();
+        posterImg.src = './assets/posters/agency-presentation-poster.webp';
 
-          function initPaperWebGL() {
-            if (!paperCanvas || !reelVideo) return null;
+        function initPaperWebGL() {
+          if (!paperCanvas || !reelVideo || window.innerWidth <= 860 || reduced) return null;
+          try {
+            gl = paperCanvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true }) ||
+                 paperCanvas.getContext('experimental-webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+          } catch (e) { gl = null; }
+          if (!gl) return null;
+
+          var vsSrc = [
+            'attribute vec2 aPos;',
+            'attribute vec2 aUv;',
+            'uniform float uBend;',
+            'uniform float uPhase;',
+            'uniform float uVel;',
+            'varying vec2 vUv;',
+            'varying float vShade;',
+            'void main() {',
+            '  vUv = aUv;',
+            '  float gx = aPos.x;',
+            '  float gy = aPos.y;',
+            '  float baseX = gx / 1.40;',
+            '  float baseY = gy / 1.52;',
+            '  float wave1 = sin(gx * 2.4 - gy * 1.15 - uPhase * 4.2) * uBend;',
+            '  float wave2 = cos(gx * 1.65 + gy * 1.55 - uPhase * 2.8) * uBend;',
+            '  float velRipple = sin(gx * 3.0 - gy * 1.2 - uPhase * 5.0) * clamp(uVel, -0.55, 0.55);',
+            '  float waveY = (0.16 * wave1 + 0.14 * (gx * gx - 0.35) * uBend - 0.10 * gx * uBend + 0.08 * velRipple);',
+            '  float sweepX = (0.19 * gy + 0.09 * gx * gy + 0.06 * wave2) * uBend;',
+            '  float z = (0.38 * wave1 + 0.24 * (gx * gx - 0.32) * uBend - 0.20 * gx * uBend - 0.14 * gy * uBend + 0.16 * velRipple);',
+            '  float persp = 1.0 / (1.0 - z * 0.58);',
+            '  vShade = 0.55 * wave1 + 0.35 * wave2 + 0.25 * velRipple;',
+            '  gl_Position = vec4((baseX + sweepX) * persp, (baseY + waveY) * persp, z * 0.08, 1.0);',
+            '}'
+          ].join('\n');
+
+          var fsSrc = [
+            'precision mediump float;',
+            'uniform sampler2D uTex;',
+            'uniform float uBend;',
+            'uniform float uAspect;',
+            'uniform vec2 uUvScale;',
+            'varying vec2 vUv;',
+            'varying float vShade;',
+            'void main() {',
+            '  vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);',
+            '  vec2 b = vec2(0.5 * uAspect, 0.5) - vec2(0.055);',
+            '  vec2 q = abs(p) - b;',
+            '  float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.055;',
+            '  float alpha = 1.0 - smoothstep(-0.004, 0.004, d);',
+            '  if (alpha <= 0.002) discard;',
+            '  vec2 cuv = (vUv - 0.5) * uUvScale + 0.5;',
+            '  vec4 col = texture2D(uTex, vec2(cuv.x, 1.0 - cuv.y));',
+            '  float shade = clamp(1.0 + vShade * 0.26, 0.72, 1.24);',
+            '  col.rgb *= mix(1.0, shade, min(uBend * 1.2, 1.0));',
+            '  float borderMask = smoothstep(-0.012, -0.002, d);',
+            '  col.rgb = mix(col.rgb, vec3(0.75, 0.84, 1.0), borderMask * 0.18);',
+            '  gl_FragColor = vec4(col.rgb * alpha, alpha);',
+            '}'
+          ].join('\n');
+
+          function compile(type, src) {
+            var sh = gl.createShader(type);
+            gl.shaderSource(sh, src);
+            gl.compileShader(sh);
+            if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null;
+            return sh;
+          }
+          var vs = compile(gl.VERTEX_SHADER, vsSrc);
+          var fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+          if (!vs || !fs) return null;
+          var prog = gl.createProgram();
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+
+          var cols = 48, rows = 28;
+          var verts = [];
+          var idx = [];
+          for (var r = 0; r <= rows; r++) {
+            var v = r / rows;
+            var gy = v * 2 - 1;
+            for (var col = 0; col <= cols; col++) {
+              var u = col / cols;
+              var gx = u * 2 - 1;
+              verts.push(gx, gy, u, v);
+            }
+          }
+          for (var r2 = 0; r2 < rows; r2++) {
+            for (var c2 = 0; c2 < cols; c2++) {
+              var i0 = r2 * (cols + 1) + c2;
+              var i1 = i0 + 1;
+              var i2 = i0 + (cols + 1);
+              var i3 = i2 + 1;
+              idx.push(i0, i1, i2, i1, i3, i2);
+            }
+          }
+
+          var vbo = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+
+          var ibo = gl.createBuffer();
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+
+          var tex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+          gl.useProgram(prog);
+          var aPos = gl.getAttribLocation(prog, 'aPos');
+          var aUv = gl.getAttribLocation(prog, 'aUv');
+          gl.enableVertexAttribArray(aPos);
+          gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 16, 0);
+          gl.enableVertexAttribArray(aUv);
+          gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 16, 8);
+
+          return {
+            prog: prog,
+            tex: tex,
+            count: idx.length,
+            uBend: gl.getUniformLocation(prog, 'uBend'),
+            uPhase: gl.getUniformLocation(prog, 'uPhase'),
+            uVel: gl.getUniformLocation(prog, 'uVel'),
+            uAspect: gl.getUniformLocation(prog, 'uAspect'),
+            uUvScale: gl.getUniformLocation(prog, 'uUvScale')
+          };
+        }
+
+        glState = initPaperWebGL();
+
+        function resizePaperCanvas(w, h) {
+          if (!paperCanvas || !gl) return;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          var cw = Math.max(2, Math.round(w * 1.40 * dpr));
+          var ch = Math.max(2, Math.round(h * 1.52 * dpr));
+          if (paperCanvas.width !== cw || paperCanvas.height !== ch) {
+            paperCanvas.width = cw;
+            paperCanvas.height = ch;
+            gl.viewport(0, 0, cw, ch);
+          }
+        }
+
+        function renderPaperFrame() {
+          glRafId = null;
+          if (!gl || !glState || (currentBend <= 0.008 && Math.abs(currentVel) <= 0.005)) {
+            mover.classList.remove('is-bending');
+            return;
+          }
+          currentVel += (targetVel - currentVel) * 0.14;
+          targetVel *= 0.86;
+
+          var texSource = (reelVideo && reelVideo.readyState >= 2) ? reelVideo : (posterImg.complete && posterImg.naturalWidth > 0 ? posterImg : null);
+          if (texSource) {
+            gl.bindTexture(gl.TEXTURE_2D, glState.tex);
             try {
-              gl = paperCanvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true }) ||
-                   paperCanvas.getContext('experimental-webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
-            } catch (e) { gl = null; }
-            if (!gl) return null;
+              gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texSource);
+            } catch (e) { return; }
 
-            var vsSrc = [
-              'attribute vec2 aPos;',
-              'attribute vec2 aUv;',
-              'uniform float uBend;',
-              'uniform float uPhase;',
-              'uniform float uVel;',
-              'varying vec2 vUv;',
-              'varying float vShade;',
-              'void main() {',
-              '  vUv = aUv;',
-              '  float gx = aPos.x;',
-              '  float gy = aPos.y;',
-              '  float baseX = gx / 1.40;',
-              '  float baseY = gy / 1.52;',
-              '  // Travelling Lusion cloth/paper wave ("dheu khelano")',
-              '  float wave1 = sin(gx * 2.4 - gy * 1.15 - uPhase * 4.2) * uBend;',
-              '  float wave2 = cos(gx * 1.65 + gy * 1.55 - uPhase * 2.8) * uBend;',
-              '  float velRipple = sin(gx * 3.0 - gy * 1.2 - uPhase * 5.0) * clamp(uVel, -0.55, 0.55);',
-              '  // Diagonal right-edge sweep + concave/S-wave top & bottom edges (exact Lusion silhouette)',
-              '  float waveY = (0.16 * wave1 + 0.14 * (gx * gx - 0.35) * uBend - 0.10 * gx * uBend + 0.08 * velRipple);',
-              '  float sweepX = (0.19 * gy + 0.09 * gx * gy + 0.06 * wave2) * uBend;',
-              '  float z = (0.38 * wave1 + 0.24 * (gx * gx - 0.32) * uBend - 0.20 * gx * uBend - 0.14 * gy * uBend + 0.16 * velRipple);',
-              '  float persp = 1.0 / (1.0 - z * 0.58);',
-              '  vShade = 0.55 * wave1 + 0.35 * wave2 + 0.25 * velRipple;',
-              '  gl_Position = vec4((baseX + sweepX) * persp, (baseY + waveY) * persp, z * 0.08, 1.0);',
-              '}'
-            ].join('\n');
-
-            var fsSrc = [
-              'precision mediump float;',
-              'uniform sampler2D uTex;',
-              'uniform float uBend;',
-              'uniform float uAspect;',
-              'uniform vec2 uUvScale;',
-              'varying vec2 vUv;',
-              'varying float vShade;',
-              'void main() {',
-              '  vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);',
-              '  vec2 b = vec2(0.5 * uAspect, 0.5) - vec2(0.055);',
-              '  vec2 q = abs(p) - b;',
-              '  float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.055;',
-              '  float alpha = 1.0 - smoothstep(-0.004, 0.004, d);',
-              '  if (alpha <= 0.002) discard;',
-              '  vec2 cuv = (vUv - 0.5) * uUvScale + 0.5;',
-              '  vec4 col = texture2D(uTex, vec2(cuv.x, 1.0 - cuv.y));',
-              '  float shade = clamp(1.0 + vShade * 0.26, 0.72, 1.24);',
-              '  col.rgb *= mix(1.0, shade, min(uBend * 1.2, 1.0));',
-              '  float borderMask = smoothstep(-0.012, -0.002, d);',
-              '  col.rgb = mix(col.rgb, vec3(0.75, 0.84, 1.0), borderMask * 0.18);',
-              '  gl_FragColor = vec4(col.rgb * alpha, alpha);',
-              '}'
-            ].join('\n');
-
-            function compile(type, src) {
-              var sh = gl.createShader(type);
-              gl.shaderSource(sh, src);
-              gl.compileShader(sh);
-              if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null;
-              return sh;
-            }
-            var vs = compile(gl.VERTEX_SHADER, vsSrc);
-            var fs = compile(gl.FRAGMENT_SHADER, fsSrc);
-            if (!vs || !fs) return null;
-            var prog = gl.createProgram();
-            gl.attachShader(prog, vs);
-            gl.attachShader(prog, fs);
-            gl.linkProgram(prog);
-            if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-
-            var cols = 48, rows = 28;
-            var verts = [];
-            var idx = [];
-            for (var r = 0; r <= rows; r++) {
-              var v = r / rows;
-              var gy = v * 2 - 1;
-              for (var col = 0; col <= cols; col++) {
-                var u = col / cols;
-                var gx = u * 2 - 1;
-                verts.push(gx, gy, u, v);
-              }
-            }
-            for (var r2 = 0; r2 < rows; r2++) {
-              for (var c2 = 0; c2 < cols; c2++) {
-                var i0 = r2 * (cols + 1) + c2;
-                var i1 = i0 + 1;
-                var i2 = i0 + (cols + 1);
-                var i3 = i2 + 1;
-                idx.push(i0, i1, i2, i1, i3, i2);
-              }
-            }
-
-            var vbo = gl.createBuffer();
-            gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
-
-            var ibo = gl.createBuffer();
-            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
-            gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
-
-            var tex = gl.createTexture();
-            gl.bindTexture(gl.TEXTURE_2D, tex);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-
-            gl.useProgram(prog);
-            var aPos = gl.getAttribLocation(prog, 'aPos');
-            var aUv = gl.getAttribLocation(prog, 'aUv');
-            gl.enableVertexAttribArray(aPos);
-            gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 16, 0);
-            gl.enableVertexAttribArray(aUv);
-            gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 16, 8);
-
-            return {
-              prog: prog,
-              tex: tex,
-              count: idx.length,
-              uBend: gl.getUniformLocation(prog, 'uBend'),
-              uPhase: gl.getUniformLocation(prog, 'uPhase'),
-              uVel: gl.getUniformLocation(prog, 'uVel'),
-              uAspect: gl.getUniformLocation(prog, 'uAspect'),
-              uUvScale: gl.getUniformLocation(prog, 'uUvScale')
-            };
-          }
-
-          glState = initPaperWebGL();
-
-          function resizePaperCanvas(w, h) {
-            if (!paperCanvas || !gl) return;
-            var dpr = Math.min(window.devicePixelRatio || 1, 2);
-            var cw = Math.max(2, Math.round(w * 1.40 * dpr));
-            var ch = Math.max(2, Math.round(h * 1.52 * dpr));
-            if (paperCanvas.width !== cw || paperCanvas.height !== ch) {
-              paperCanvas.width = cw;
-              paperCanvas.height = ch;
-              gl.viewport(0, 0, cw, ch);
-            }
-          }
-
-          function renderPaperFrame() {
-            glRafId = null;
-            if (!gl || !glState || (currentBend <= 0.008 && Math.abs(currentVel) <= 0.005)) {
-              mover.classList.remove('is-bending');
-              return;
-            }
-            currentVel += (targetVel - currentVel) * 0.14;
-            targetVel *= 0.86;
-
-            var texSource = (reelVideo && reelVideo.readyState >= 2) ? reelVideo : (posterImg.complete && posterImg.naturalWidth > 0 ? posterImg : null);
-            if (texSource) {
-              gl.bindTexture(gl.TEXTURE_2D, glState.tex);
-              try {
-                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texSource);
-              } catch (e) { return; }
-
-              var boxW = mover.offsetWidth || 1;
-              var boxH = mover.offsetHeight || 1;
-              var boxAsp = boxW / boxH;
-              var vidW = (texSource === reelVideo ? reelVideo.videoWidth : posterImg.naturalWidth) || 16;
-              var vidH = (texSource === reelVideo ? reelVideo.videoHeight : posterImg.naturalHeight) || 9;
-              var vidAsp = vidW / vidH;
-              var sx = 1, sy = 1;
-              if (boxAsp > vidAsp) {
-                sy = vidAsp / boxAsp;
-              } else {
-                sx = boxAsp / vidAsp;
-              }
-
-              gl.clearColor(0, 0, 0, 0);
-              gl.clear(gl.COLOR_BUFFER_BIT);
-              gl.useProgram(glState.prog);
-              gl.uniform1f(glState.uBend, currentBend);
-              gl.uniform1f(glState.uPhase, currentPhase);
-              gl.uniform1f(glState.uVel, currentVel);
-              gl.uniform1f(glState.uAspect, boxAsp);
-              gl.uniform2f(glState.uUvScale, sx, sy);
-              gl.drawElements(gl.TRIANGLES, glState.count, gl.UNSIGNED_SHORT, 0);
-            }
-            if (currentBend > 0.008 || Math.abs(currentVel) > 0.005) {
-              glRafId = requestAnimationFrame(renderPaperFrame);
+            var boxW = mover.offsetWidth || 1;
+            var boxH = mover.offsetHeight || 1;
+            var boxAsp = boxW / boxH;
+            var vidW = (texSource === reelVideo ? reelVideo.videoWidth : posterImg.naturalWidth) || 16;
+            var vidH = (texSource === reelVideo ? reelVideo.videoHeight : posterImg.naturalHeight) || 9;
+            var vidAsp = vidW / vidH;
+            var sx = 1, sy = 1;
+            if (boxAsp > vidAsp) {
+              sy = vidAsp / boxAsp;
             } else {
-              mover.classList.remove('is-bending');
+              sx = boxAsp / vidAsp;
             }
-          }
 
-          function getCoords() {
-            var secRect = sectionEl.getBoundingClientRect();
-            var mRect = miniSlot.getBoundingClientRect();
-            var fRect = fullSlot.getBoundingClientRect();
-            var startX = mRect.left - secRect.left;
-            var startY = mRect.top - secRect.top;
-            var endX = fRect.left - secRect.left;
-            var endY = fRect.top - secRect.top;
-            var scaleStart = mRect.width / Math.max(fRect.width, 1);
+            gl.clearColor(0, 0, 0, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.useProgram(glState.prog);
+            gl.uniform1f(glState.uBend, currentBend);
+            gl.uniform1f(glState.uPhase, currentPhase);
+            gl.uniform1f(glState.uVel, currentVel);
+            gl.uniform1f(glState.uAspect, boxAsp);
+            gl.uniform2f(glState.uUvScale, sx, sy);
+            gl.drawElements(gl.TRIANGLES, glState.count, gl.UNSIGNED_SHORT, 0);
+          }
+          if (currentBend > 0.008 || Math.abs(currentVel) > 0.005) {
+            glRafId = requestAnimationFrame(renderPaperFrame);
+          } else {
+            mover.classList.remove('is-bending');
+          }
+        }
+
+        function getCoords() {
+          var secRect = sectionEl.getBoundingClientRect();
+          var mRect = miniSlot.getBoundingClientRect();
+          var fRect = fullSlot.getBoundingClientRect();
+          var startX = mRect.left - secRect.left;
+          var startY = mRect.top - secRect.top;
+          var endX = fRect.left - secRect.left;
+          var endY = fRect.top - secRect.top;
+          var scaleStart = mRect.width / Math.max(fRect.width, 1);
+          if (fRect.width > 0 && fRect.height > 0) {
             mover.style.width = fRect.width + 'px';
             mover.style.height = fRect.height + 'px';
             resizePaperCanvas(fRect.width, fRect.height);
-            return { startX: startX, startY: startY, endX: endX, endY: endY, scaleStart: scaleStart };
+          }
+          return { startX: startX, startY: startY, endX: endX, endY: endY, scaleStart: scaleStart };
+        }
+
+        var c = getCoords();
+        var smoothP = 0;
+        var scrollRaf = null;
+
+        function computeProgress() {
+          var vh = window.innerHeight || 800;
+          var secRect = sectionEl.getBoundingClientRect();
+          // Ribbon draw progress
+          if (pathEl && pathLen > 0 && !reduced) {
+            var rStart = vh * 0.85;
+            var rEnd = vh * 0.75 - secRect.height;
+            var rProg = Math.max(0, Math.min(1, (rStart - secRect.top) / Math.max(rStart - rEnd, 1)));
+            pathEl.style.strokeDashoffset = (pathLen * (1 - rProg)).toFixed(1);
           }
 
-          var c = getCoords();
-          var proxy = { p: 0 };
-
-          function applyFlight(p) {
-            var easeP = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-            var curX = c.startX + (c.endX - c.startX) * easeP;
-            var curY = c.startY + (c.endY - c.startY) * easeP;
-            var curScale = c.scaleStart + (1 - c.scaleStart) * easeP;
-            var bend = Math.sin(p * Math.PI);
-            var delta = p - lastP;
-            lastP = p;
-            targetVel = Math.max(-0.55, Math.min(0.55, delta * 18));
-            currentPhase = p;
-
-            var hasSource = (reelVideo && reelVideo.readyState >= 2) || (posterImg.complete && posterImg.naturalWidth > 0);
-            if (glState && hasSource) {
-              window.gsap.set(mover, { x: curX, y: curY, scale: curScale, force3D: true });
-              currentBend = bend;
-              if (bend > 0.008 || Math.abs(targetVel) > 0.01) {
-                mover.classList.add('is-bending');
-                if (!glRafId) glRafId = requestAnimationFrame(renderPaperFrame);
-              } else {
-                mover.classList.remove('is-bending');
-              }
-            } else {
-              mover.classList.remove('is-bending');
-              window.gsap.set(mover, {
-                x: curX,
-                y: curY,
-                scale: curScale,
-                rotateX: bend * 16,
-                rotateY: -bend * 14,
-                skewX: -bend * 7,
-                skewY: -bend * 2.2,
-                rotation: -bend * 2.5,
-                force3D: true
-              });
-            }
+          if (window.innerWidth <= 860) {
+            mover.classList.remove('is-bending');
+            mover.style.width = '';
+            mover.style.height = '';
+            mover.style.transform = '';
+            return;
           }
 
-          applyFlight(0);
+          var mRect = miniSlot.getBoundingClientRect();
+          var fRect = fullSlot.getBoundingClientRect();
+          var fCenter = fRect.top + fRect.height * 0.5;
+          var flightSpan = Math.max((fCenter - vh * 0.52) - (mRect.top - vh * 0.24), 1);
+          var rawP = Math.max(0, Math.min(1, (vh * 0.24 - mRect.top) / flightSpan));
 
-          window.gsap.to(proxy, {
-            p: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '#apx-lusion-mini-slot',
-              endTrigger: '#apx-lusion-full-slot',
-              start: 'top 24%',
-              end: 'center 52%',
-              scrub: 0.42,
-              invalidateOnRefresh: true,
-              onRefresh: function() {
-                c = getCoords();
-                applyFlight(proxy.p);
-              }
-            },
-            onUpdate: function() {
-              applyFlight(proxy.p);
-            }
-          });
-
+          // Overlay & ticker fade-in as reel lands
           if (reelTrigger) {
-            window.gsap.to(reelTrigger, {
-              opacity: 1,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: '#apx-lusion-full-slot',
-                start: 'top 64%',
-                end: 'center 52%',
-                scrub: 0.35
-              }
-            });
+            var ovP = Math.max(0, Math.min(1, (vh * 0.66 - fRect.top) / Math.max(vh * 0.24, 1)));
+            reelTrigger.style.opacity = ovP.toFixed(3);
           }
           if (tickers.length) {
-            window.gsap.to(tickers, {
-              opacity: 0.9,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: '#apx-lusion-full-slot',
-                start: 'top 72%',
-                end: 'center 54%',
-                scrub: 0.35
-              }
+            var tkP = Math.max(0, Math.min(0.9, ((vh * 0.74 - fRect.top) / Math.max(vh * 0.25, 1)) * 0.9));
+            for (var ti = 0; ti < tickers.length; ti++) tickers[ti].style.opacity = tkP.toFixed(3);
+          }
+
+          smoothP += (rawP - smoothP) * (reduced ? 1 : 0.22);
+          if (Math.abs(rawP - smoothP) < 0.001) smoothP = rawP;
+          applyFlight(smoothP);
+
+          if (Math.abs(rawP - smoothP) > 0.001) {
+            scrollRaf = requestAnimationFrame(computeProgress);
+          }
+        }
+
+        function applyFlight(p) {
+          if (window.innerWidth <= 860) return;
+          var easeP = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          var curX = c.startX + (c.endX - c.startX) * easeP;
+          var curY = c.startY + (c.endY - c.startY) * easeP;
+          var curScale = c.scaleStart + (1 - c.scaleStart) * easeP;
+          var bend = reduced ? 0 : Math.sin(p * Math.PI);
+          var delta = p - lastP;
+          lastP = p;
+          targetVel = Math.max(-0.55, Math.min(0.55, delta * 18));
+          currentPhase = p;
+
+          var hasSource = (reelVideo && reelVideo.readyState >= 2) || (posterImg.complete && posterImg.naturalWidth > 0);
+          if (glState && hasSource && !reduced) {
+            mover.style.transform = 'translate3d(' + curX.toFixed(2) + 'px,' + curY.toFixed(2) + 'px,0) scale(' + curScale.toFixed(4) + ')';
+            currentBend = bend;
+            if (bend > 0.008 || Math.abs(targetVel) > 0.01) {
+              mover.classList.add('is-bending');
+              if (!glRafId) glRafId = requestAnimationFrame(renderPaperFrame);
+            } else {
+              mover.classList.remove('is-bending');
+            }
+          } else {
+            mover.classList.remove('is-bending');
+            mover.style.transform =
+              'translate3d(' + curX.toFixed(2) + 'px,' + curY.toFixed(2) + 'px,0) ' +
+              'scale(' + curScale.toFixed(4) + ') ' +
+              'rotateX(' + (bend * 14).toFixed(2) + 'deg) ' +
+              'rotateY(' + (-bend * 12).toFixed(2) + 'deg) ' +
+              'skewX(' + (-bend * 6).toFixed(2) + 'deg)';
+          }
+        }
+
+        function kickScroll() {
+          if (!scrollRaf) {
+            scrollRaf = requestAnimationFrame(function() {
+              scrollRaf = null;
+              computeProgress();
             });
           }
         }
+
+        function onResize() {
+          if (window.innerWidth > 860) {
+            if (!glState) glState = initPaperWebGL();
+            c = getCoords();
+          }
+          computeProgress();
+        }
+
+        // Immediate placement so video NEVER sits at top:0,left:0 over heading
+        if (window.innerWidth > 860) {
+          c = getCoords();
+          applyFlight(0);
+        }
+        computeProgress();
+
+        window.addEventListener('scroll', kickScroll, { passive: true });
+        window.addEventListener('resize', onResize, { passive: true });
+        window.addEventListener('load', onResize, { passive: true });
         return true;
       }
 
-      if (!setupLusionTimeline()) {
-        var tries = 0;
-        var iv = setInterval(function() {
-          tries++;
-          if (setupLusionTimeline() || tries > 60) clearInterval(iv);
-        }, 60);
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupLusionTimeline, { once: true });
+      } else {
+        setupLusionTimeline();
       }
     })();
   </script>
